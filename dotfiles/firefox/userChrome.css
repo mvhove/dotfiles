@@ -1,31 +1,19 @@
-/* Firefox's "Nova" design hardcodes a violet accent instead of the system one.
-   Pinned to the literal wm gold so nothing gets derived or blended. */
+/* Nova hardcodes a violet accent; use the wm gold */
 :root {
   --color-accent-primary: #fbb86c !important;
   --color-accent-primary-selected: SelectedItem !important;
 }
 
-/* link colour (urlbar suggestion urls + history/bookmark badges) is LinkText,
-   which GNOME only feeds the yellow preset (#c88800); use the gold instead */
-:root, .urlbarView {
-  --link-color: #fbb86c !important;
-  --urlbarview-text-color-action: #fbb86c !important; /* nova urlbar urls use this, not --link-color */
-}
-
-/* firefox computes the urlbar url/badge colour from GNOME's accent internally, past the
-   variables above, so set it on the elements themselves */
+/* urlbar suggestion urls and badges ignore the accent, so colour them directly */
 .urlbarView-row:not([selected]) :is(.urlbarView-url, .urlbarView-explanation, .urlbarView-action) {
   color: #fbb86c !important;
-  font-weight: 500 !important; /* small text is too thin to show the full gold; delete to go back to regular */
 }
 .urlbarView-row:not([selected]) .urlbarView-type-icon {
   fill: #fbb86c !important;
-  fill-opacity: 1 !important; /* nova draws these clock/star badges semi-transparent */
+  fill-opacity: 1 !important;
 }
 
-/* urlbar focus outline/border: nova draws a translucent violet-or-accent mix, make it solid gold */
+/* urlbar focus border: solid gold, not Nova's 50% mix */
 :root, #urlbar, .smartbar {
-  --smartbar-outline-color: #fbb86c !important;
   --toolbar-field-border-color-focus: #fbb86c !important;
-  --focus-outline-color: #fbb86c !important;
 }

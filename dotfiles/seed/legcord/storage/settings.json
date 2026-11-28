@@ -38,7 +38,8 @@
   "doneSetup": true,
   "popoutPiP": false,
   "spellcheckLanguage": [
-    "en-US"
+    "en-US",
+    "fr"
   ],
   "sleepInBackground": false,
   "noBundleUpdates": [],

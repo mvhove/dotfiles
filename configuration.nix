@@ -162,21 +162,21 @@
       "browser.toolbars.bookmarks.visibility" = "always";
       "browser.download.autohideButton" = false;
       "general.autoScroll" = true;
+      # sites in english, then canadian french (there's no fr-CA language pack, so the ui stays fr/en)
+      "intl.accept_languages" = "en-US, en, fr-CA, fr";
       # selection + form controls in the wm gold (GNOME can only hand firefox its nearest preset)
       "ui.highlight" = "#fbb86c";
       "ui.highlighttext" = "#1f1f1f";
       "ui.accentcolor" = "#fbb86c";
       "ui.accentcolortext" = "#1f1f1f";
-      # selected urlbar suggestion + its urls/badges otherwise come from the yellow preset (#c88800)
+      # selected urlbar suggestion, otherwise the yellow preset (#c88800)
       "ui.selecteditem" = "#fbb86c";
       "ui.selecteditemtext" = "#1f1f1f";
-      # LinkText in firefox's own ui (urlbar urls, badges); GNOME otherwise feeds it the yellow preset
-      "ui.-moz-hyperlinktext" = "#fbb86c";
       # default link colour on dark pages (sites that style their own links keep theirs);
       # light pages stay blue, gold on white is unreadable
       "browser.anchor_color.dark" = "#fbb86c";
       "browser.active_color.dark" = "#fbb86c";
-      # lets dotfiles/firefox/user{Chrome,Content}.css load (nova's violet accent -> gold)
+      # loads dotfiles/firefox/user{Chrome,Content}.css
       "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
     };
   };
