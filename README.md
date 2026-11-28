@@ -9,10 +9,7 @@ My NixOS config: a flake with home-manager, on nixos-unstable, GNOME desktop. On
 | `flake.nix` | Inputs (nixpkgs unstable, home-manager) and the `nixos` system |
 | `configuration.nix` | System: boot, btrfs compression + scrub, firmware updates, Intel Arc graphics, GNOME, pipewire, Firefox + extensions and prefs, Steam, libvirt |
 | `hardware-configuration.nix` | This machine's disks/LUKS; `install.sh` regenerates it on a new machine |
-| `home/packages.nix` | User packages, fonts, Python env |
-| `home/apps.nix` | git, gh, VS Code, Obsidian vault settings, RStudio theme, default apps, XDG dirs, autostart, seeded configs, Scrivener launcher |
-| `home/shell.nix` | Bash aliases and the `ai-shell` terminal capture helpers |
-| `home/gnome.nix` | GNOME settings: keybindings, pop-shell, fonts, power, file chooser, terminal palette |
+| `home.nix` | Everything home-manager, in sections: packages (user packages, fonts, Python env); shell (bash aliases, `ai-shell` terminal capture); gnome (keybindings, pop-shell, fonts, power, file chooser, terminal palette); apps (git, gh, VS Code, Obsidian vault settings, RStudio theme, default apps, XDG dirs, autostart, seeded configs, Scrivener launcher) |
 | `dotfiles/vscode`, `dotfiles/obsidian` | Settings symlinked live from the repo, so edits made in the app land here |
 | `dotfiles/rstudio` | The Vibe editor theme (VS Code colours) |
 | `dotfiles/seed/` | Configs for apps that rewrite their own files (GIMP, Inkscape, VLC, RStudio, Nautilus bookmarks, monitor layout): copied in once on a fresh install, never overwritten |

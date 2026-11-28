@@ -1,5 +1,5 @@
 /* libadwaita accent: the exact window-manager gold (#fbb86c, pop-shell hint + obsidian)
-   instead of GNOME's nearest preset. accent-color in home/gnome.nix stays "yellow"
+   instead of GNOME's nearest preset. accent-color in home.nix stays "yellow"
    as the fallback for everything that can only take a preset (shell, portal). */
 :root {
   --accent-bg-color: #fbb86c;

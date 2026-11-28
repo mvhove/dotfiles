@@ -20,7 +20,7 @@
           home-manager.useUserPackages = true;
           # move pre-existing files aside instead of failing activation
           home-manager.backupFileExtension = "hm-backup";
-          home-manager.users.mvhove = import ./home;
+          home-manager.users.mvhove = import ./home.nix;
         }
       ];
     };
