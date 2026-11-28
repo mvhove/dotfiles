@@ -4,3 +4,9 @@
   --color-accent-primary: AccentColor !important;
   --color-accent-primary-selected: SelectedItem !important;
 }
+
+/* link colour (urlbar suggestion urls + history/bookmark badges) is LinkText,
+   which GNOME only feeds the yellow preset (#c88800); use the gold instead */
+:root, .urlbarView {
+  --link-color: AccentColor !important;
+}
