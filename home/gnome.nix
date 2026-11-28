@@ -142,8 +142,8 @@ in
       cursor-background-color = "#ffadd4";
       cursor-foreground-color = "#1f1f1f";
       highlight-colors-set = true;
-      highlight-background-color = "#ffadd4";
-      highlight-foreground-color = "#1f1f1f";
+      highlight-background-color = "#d56199"; # GNOME pink accent, same as selections everywhere else
+      highlight-foreground-color = "#ffffff";
       palette = [
         # normal
         "#1f1f1f" # black
