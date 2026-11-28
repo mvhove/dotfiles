@@ -153,7 +153,6 @@ in
     fira
     ibm-plex
     roboto
-    roboto-slab
     source-serif
   ] ++ nerdFonts;
 
@@ -335,7 +334,7 @@ in
       clock-format = "12h";
       clock-show-weekday = true;
       font-name = "Fira Sans Semi-Light 10"; # pango's semi-light (350) is fira's Book face; "Book" would pick Regular
-      document-font-name = "Roboto Slab 11"; # trial, was Roboto 11
+      document-font-name = "IBM Plex Serif 11"; # trial, was Roboto 11
       monospace-font-name = "Fira Mono 11";
     };
 
