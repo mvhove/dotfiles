@@ -274,7 +274,7 @@ in
 
     "org/gnome/shell/extensions/user-theme".name = "Gold";
 
-    # french-first order (gpt's suggestion); a custom table replaces the built-in one, capitals included
+    # french-first order; a custom table replaces the built-in one, capitals included
     "org/gnome/shell/extensions/accent-hold" = {
       pick-on-release = true; # letting go of the held letter types the highlighted accent
       accents = builtins.toJSON {
