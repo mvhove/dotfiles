@@ -29,6 +29,7 @@ in
         "legcord.desktop"
         "org.gnome.Terminal.desktop"
         "org.gnome.Nautilus.desktop"
+        "md.obsidian.Obsidian.desktop" # where stock gnome puts text editor, after files
       ];
     };
 
