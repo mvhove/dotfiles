@@ -71,6 +71,8 @@ cat <<'EOF'
   - reboot (kernel, GNOME session, user dirs)
   - restore ~/.ssh/id_ed25519 from your password manager, then: chmod 600 ~/.ssh/id_ed25519
   - gh auth login
+  - yubikey for sudo: mkdir -p ~/.config/Yubico && pamu2fcfg > ~/.config/Yubico/u2f_keys
+    (backup key: pamu2fcfg -n >> ~/.config/Yubico/u2f_keys)
   - Wi-Fi networks (passwords aren't in the repo)
   - sign in: Firefox / Bitwarden, Thunderbird, protonmail-bridge, Steam,
     Signal, Slack, Legcord, Spotify, Zoom, Teams
