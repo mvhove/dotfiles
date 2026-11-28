@@ -31,7 +31,7 @@
   networking.networkmanager.enable = true;
   time.timeZone = "America/New_York";
   i18n.defaultLocale = "en_US.UTF-8";
-  i18n.supportedLocales = [ "all" ];
+  i18n.supportedLocales = [ "en_US.UTF-8/UTF-8" "fr_FR.UTF-8/UTF-8" ];
 
   # enable flakes
   nix.settings = {
@@ -56,7 +56,6 @@
   # --- hardware / graphics (Intel Arc B580) ---
   # firmware for intel arc
   hardware.enableAllFirmware = true;
-  hardware.logitech.wireless.enable = true;
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
@@ -104,6 +103,14 @@
   services.languagetool.enable = true;
   # services.libretranslate.enable = true;
   services.ratbagd.enable = true;
+
+  # --- yubikey ---
+  services.pcscd.enable = true; # smartcard side (gpg, piv, ykman oath)
+  services.udev.packages = [ pkgs.yubikey-personalization ];
+  # touch the key instead of typing the password for sudo (password still works).
+  # register once per key: mkdir -p ~/.config/Yubico && pamu2fcfg > ~/.config/Yubico/u2f_keys
+  security.pam.services.sudo.u2fAuth = true;
+  security.pam.u2f.settings.cue = true; # print "please touch the device"
 
   # --- programs ---
   # system-wide so Nautilus loads its "Open in Terminal" extension

@@ -14,7 +14,6 @@ in
     protonmail-bridge
     chromium
     chromedriver
-    tor-browser
     legcord
     signal-desktop
     slack
@@ -22,11 +21,15 @@ in
     zoom-us
     remmina
 
+    # yubikey (ykman, authenticator app for TOTP codes)
+    yubikey-manager
+    yubioath-flutter
+    pam_u2f # pamu2fcfg, to register the key for sudo
+
     # desktop
     gnome-tweaks
     gnomeExtensions.tray-icons-reloaded
     gnomeExtensions.pop-shell
-    pavucontrol
 
     # productivity / media
     libreoffice
