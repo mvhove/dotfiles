@@ -210,6 +210,7 @@ in
     # win11 (uuid kept by dotfiles/libvirt/win11.xml)
     "org/virt-manager/virt-manager/vms/9f6ba2b4b92e4a6e9192704d0c4ceed1" = {
       autoconnect = 1;
+      resize-guest = 1;
       scaling = 0;
     };
 

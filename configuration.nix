@@ -104,6 +104,19 @@
   # services.libretranslate.enable = true;
   services.ratbagd.enable = true;
 
+  # performance power profile on every boot (desktop, no battery). switching in the GNOME
+  # menu still works until the next boot
+  systemd.services.power-profile-performance = {
+    description = "Set power profile to performance";
+    after = [ "power-profiles-daemon.service" ];
+    requires = [ "power-profiles-daemon.service" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.power-profiles-daemon}/bin/powerprofilesctl set performance";
+    };
+  };
+
   # --- yubikey ---
   services.pcscd.enable = true; # smartcard side (gpg, piv, ykman oath)
   services.udev.packages = [ pkgs.yubikey-personalization ];

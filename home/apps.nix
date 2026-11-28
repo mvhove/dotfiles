@@ -118,13 +118,17 @@ in
     fi
   '') [
     "monitors.xml"        # GNOME display layout
-    "GIMP/3.0/gimprc"     # GIMP prefs
-    "GIMP/3.0/shortcutsrc"
+    "GIMP/3.2/gimprc"     # GIMP prefs
+    "GIMP/3.2/shortcutsrc"
     "inkscape/preferences.xml"
     "vlc/vlcrc"           # just: no privacy prompt, fetch metadata online
     "gtk-3.0/bookmarks"   # nautilus sidebar
     "rstudio/rstudio-prefs.json" # theme, font size
     "RStudio/config.json" # desktop app: editor font
+    "Pinta/settings.xml"  # text tool font, jpg quality, recent colours
+    "Pinta/palette.txt"   # custom palette
+    "remmina/remmina.pref" # minus `secret=` (remmina makes a new one; it encrypts saved passwords)
+    "legcord/storage/settings.json" # tray, vencord, spellcheck (customIcon/modCache dropped, they hold store paths)
   ]);
 
   # --- scrivener (wine) ---

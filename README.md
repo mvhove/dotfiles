@@ -38,3 +38,15 @@ My NixOS config: a flake with home-manager, on nixos-unstable, GNOME desktop. On
 ## Not in here, on purpose
 
 Secrets and personal data: SSH keys, Wi-Fi passwords, app logins, and documents. Restore those from a password manager and backups.
+
+## Hardware and firmware (outside the OS)
+
+- **YubiKey**: sudo takes a touch via pam_u2f. Re-register after a reinstall with
+  `mkdir -p ~/.config/Yubico && pamu2fcfg > ~/.config/Yubico/u2f_keys`; add a spare with
+  `pamu2fcfg -n >> ~/.config/Yubico/u2f_keys`. Only one key is registered right now; lose it and
+  sudo falls back to the password.
+- **Varmilo keyboard**: identifies as an Apple keyboard, so it goes through `hid_apple`;
+  `hid_apple.fnmode=2` (configuration.nix) makes F1–F12 plain function keys.
+- **G502 X**: DPI/buttons via Piper (`services.ratbagd`).
+- **ASRock RGB**: OpenRGB (in packages). Profile: _TODO: where it's saved / whether it's in firmware_.
+- **BIOS/UEFI**: needs SVM (AMD virtualisation) on for libvirt. _TODO: boot order, Secure Boot state, XMP/EXPO, anything else changed from defaults_.
