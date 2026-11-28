@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Bootstrap this config onto a fresh NixOS install.
 #
-# Prereq: the standard graphical NixOS installer, with LUKS encryption and
-# user `mvhove`. Then, logged in as mvhove:
+# Prereq: the standard graphical NixOS installer, with btrfs, LUKS encryption
+# and user `mvhove`. Then, logged in as mvhove:
 #
 #   curl -fsSL https://raw.githubusercontent.com/mvhove/dotfiles/main/install.sh | bash
 #
@@ -18,6 +18,10 @@ die() { printf '\n\033[1;31m!! %s\033[0m\n' "$*" >&2; exit 1; }
 [ -e /etc/NIXOS ] || die "not running on NixOS"
 [ "$(id -u)" -ne 0 ] || die "run as your user, not root (sudo is used where needed)"
 [ "$(id -un)" = mvhove ] || die "this config expects the user to be 'mvhove'"
+[ "$(findmnt -no FSTYPE /)" = btrfs ] || die "root filesystem must be btrfs (the config mounts / with compress=zstd); reinstall choosing btrfs"
+
+say "sudo is needed for the hardware scan and the build; asking now so the rest can run unattended"
+sudo -v
 
 # --- 1. clone ---
 if [ -d "$DEST/.git" ]; then
@@ -62,7 +66,7 @@ read -rp $'\nBuild and switch to this config now? [Y/n] ' ok </dev/tty
 [[ ! "$ok" =~ ^[Nn] ]] || { echo "stopped. run: sudo nixos-rebuild switch --flake $DEST#nixos"; exit 0; }
 
 # --- 3. build ---
-say "building (first run downloads a lot)"
+say "building (first run downloads a lot; 'Git tree is dirty' just means the new hardware config isn't committed)"
 sudo --preserve-env=NIX_CONFIG nixos-rebuild switch --flake "$DEST#nixos"
 
 cat <<'EOF'

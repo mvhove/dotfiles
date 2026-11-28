@@ -22,7 +22,7 @@ My NixOS config: a flake with home-manager, on nixos-unstable, GNOME desktop. On
 
 ## New machine
 
-1. Install NixOS with the graphical installer: GNOME, **LUKS encryption on**, user `mvhove`.
+1. Install NixOS with the graphical installer: GNOME, **btrfs**, **LUKS encryption on**, user `mvhove`.
 2. Log in, open a terminal, and run:
    ```sh
    curl -fsSL https://raw.githubusercontent.com/mvhove/dotfiles/main/install.sh | bash
