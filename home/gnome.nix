@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 
 let
   workspaces = lib.range 0 9;
@@ -176,9 +176,58 @@ in
       autoconnect = [ "qemu:///system" ];
       uris = [ "qemu:///system" ];
     };
+    "org/virt-manager/virt-manager/confirm" = {
+      delete-storage = true;
+      forcepoweroff = true;
+      removedev = true;
+      unapplied-dev = true;
+    };
+    "org/virt-manager/virt-manager/details".show-toolbar = true;
+    "org/virt-manager/virt-manager/new-vm".graphics-type = "system";
+    "org/virt-manager/virt-manager/vmlist-fields" = {
+      disk-usage = false;
+      network-traffic = false;
+    };
+    "org/virt-manager/virt-manager/paths" = {
+      image-default = "/home/mvhove/Téléchargements";
+      media-default = "/home/mvhove/Téléchargements";
+    };
+    # win11 (uuid kept by dotfiles/libvirt/win11.xml)
+    "org/virt-manager/virt-manager/vms/9f6ba2b4b92e4a6e9192704d0c4ceed1" = {
+      autoconnect = 1;
+      scaling = 0;
+    };
+
+    # emoji picker (Super+.) favourites
+    "desktop/ibus/panel/emoji".favorites = [ "—" "é" "ô" ];
+
+    # file roller
+    "org/gnome/file-roller/dialogs/extract".skip-newer = false;
+    "org/gnome/file-roller/file-selector".show-hidden = true;
+    "org/gnome/file-roller/listing".list-mode = "as-folder";
+    # weather location + gtk colour picker swatches: see dotfiles/dconf/extra.ini
   }
   // lib.mapAttrs' (name: value: {
     name = lib.removeSuffix "/" (lib.removePrefix "/" (customPath name));
     inherit value;
   }) customKeys;
+
+  # dconf values too fiddly for dconf.settings (nested variants), loaded raw.
+  # extra.ini is enforced every activation; the app grid is only seeded if GNOME hasn't made one yet,
+  # since GNOME rewrites it whenever apps are installed or moved
+  home.activation.dconfExtra = lib.hm.dag.entryAfter [ "dconfSettings" ] (let
+    dconf = "${pkgs.dconf}/bin/dconf";
+    withBus = cmd: ''
+      if [ -z "''${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+        run ${pkgs.dbus}/bin/dbus-run-session --dbus-daemon=${pkgs.dbus}/bin/dbus-daemon -- ${cmd}
+      else
+        run ${cmd}
+      fi
+    '';
+  in ''
+    ${withBus "${dconf} load / < ${../dotfiles/dconf/extra.ini}"}
+    if [ -z "$(${dconf} read /org/gnome/shell/app-picker-layout 2>/dev/null)" ]; then
+      ${withBus "${dconf} load / < ${../dotfiles/dconf/app-grid.ini}"}
+    fi
+  '');
 }

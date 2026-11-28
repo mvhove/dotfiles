@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   imports = [ ./hardware-configuration.nix ];
@@ -114,6 +114,25 @@
       "{446900e4-71c2-419f-a6a7-df9c091e268b}" = amo "{446900e4-71c2-419f-a6a7-df9c091e268b}"; # Bitwarden
       "uBlock0@raymondhill.net" = amo "uBlock0@raymondhill.net";
       "fr-dicollecte@dictionaries.addons.mozilla.org" = amo "fr-dicollecte@dictionaries.addons.mozilla.org";
+    };
+    # prefs as defaults, not locked: still changeable in settings
+    policies.Preferences = lib.mapAttrs (_: v: { Value = v; Status = "default"; }) {
+      # security / passwords (bitwarden handles those)
+      "dom.security.https_only_mode" = true;
+      "signon.rememberSignons" = false;
+      "signon.autofillForms" = false;
+      # no clutter
+      "browser.newtabpage.activity-stream.showSponsored" = false;
+      "browser.newtabpage.activity-stream.showSponsoredTopSites" = false;
+      "browser.newtabpage.activity-stream.feeds.topsites" = false;
+      "browser.newtabpage.activity-stream.section.highlights.includePocket" = false;
+      "browser.urlbar.suggest.searches" = false;
+      "browser.urlbar.suggest.engines" = false;
+      "media.autoplay.default" = 2; # what it was set to here; 1 = block audible, 5 = block all
+      # toolbar / ui
+      "browser.toolbars.bookmarks.visibility" = "always";
+      "browser.download.autohideButton" = false;
+      "general.autoScroll" = true;
     };
   };
 

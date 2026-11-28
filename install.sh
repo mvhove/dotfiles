@@ -76,5 +76,7 @@ cat <<'EOF'
     Signal, Slack, Legcord, Spotify, Zoom, Teams
   - restore data from backup: ~/Documents, Obsidian vault notes (settings are in the repo), Anki, game saves,
     VM disk images (/var/lib/libvirt/images), Thunderbird profile
+  - win11 VM: restore /var/lib/libvirt/images/win11.qcow2 (+ /var/lib/libvirt/swtpm, qemu/nvram),
+    then: virsh -c qemu:///system define ~/nixos/dotfiles/libvirt/win11.xml
   - commit the new hardware-configuration.nix if this is a new machine
 EOF
