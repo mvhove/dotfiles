@@ -27,7 +27,6 @@ in
 
     # desktop
     gnome-tweaks
-    gnome-terminal
     gnomeExtensions.tray-icons-reloaded
     gnomeExtensions.pop-shell
     pcmanfm

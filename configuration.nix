@@ -97,6 +97,10 @@
   services.ratbagd.enable = true;
 
   # --- programs ---
+  # system-wide so Nautilus loads its "Open in Terminal" extension
+  # (nautilus only reads extensions from the system profile; it otherwise hardcodes Console)
+  programs.gnome-terminal.enable = true;
+
   programs.firefox = {
     enable = true;
     languagePacks = [ "fr" ];

@@ -70,6 +70,10 @@ in
     };
   };
 
+  # which terminal GNOME launches (Nautilus "Open in Terminal", Terminal=true apps)
+  xdg.configFile."xdg-terminals.list".text = "org.gnome.Terminal.desktop\n";
+  xdg.configFile."gnome-xdg-terminals.list".text = "org.gnome.Terminal.desktop\n";
+
   xdg.autostart = {
     enable = true;
     entries = [

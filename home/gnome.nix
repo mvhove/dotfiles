@@ -57,6 +57,7 @@ in
 
     "org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
+      accent-color = "pink"; # closest GNOME accent to #ffadd4
       clock-format = "12h";
       clock-show-weekday = true;
       font-name = "Fira Sans Semi-Light 10";
@@ -118,17 +119,47 @@ in
     #  };
 
     # nope this works lmao awesome ~~probably doesn't work, theme name seems unique~~
+    # (b1dcc9dd-... is gnome-terminal's built-in default profile id, so this applies on any fresh install)
+    # palette pulled from the vscode token colors (dotfiles/vscode/settings.json)
     "org/gnome/terminal/legacy/profiles:/:b1dcc9dd-5262-4d8d-a863-c897e6d979b9" = {
       use-system-font = false;
       font = "Fira Mono 12";
-      foreground-color = "rgb(208,207,204)";
-      background-color = "rgb(23,20,33)";
+      use-theme-colors = false;
+      foreground-color = "#d4d4d4"; # vscode text
+      background-color = "#1f1f1f"; # vscode editor background
+      bold-color-same-as-fg = true;
+      bold-is-bright = false;
+      cursor-colors-set = true;
+      cursor-background-color = "#ffadd4";
+      cursor-foreground-color = "#1f1f1f";
+      highlight-colors-set = true;
+      highlight-background-color = "#c38bfd";
+      highlight-foreground-color = "#1f1f1f";
       palette = [
-        "rgb(23,20,33)"   "rgb(192,28,40)"  "rgb(255,173,212)" "rgb(209,187,232)"
-        "rgb(18,72,139)"  "rgb(163,71,186)" "rgb(42,161,179)"  "rgb(208,207,204)"
-        "rgb(94,92,100)"  "rgb(246,97,81)"  "rgb(255,182,193)" "rgb(220,208,255)"
-        "rgb(42,123,222)" "rgb(192,97,203)" "rgb(51,199,222)"  "rgb(255,255,255)"
+        # normal
+        "#1f1f1f" # black
+        "#e49aab" # red:     deleted.diff
+        "#ffadd4" # green:   pink, as before (keywords)
+        "#e5c07b" # yellow:  gold (self, lifetimes, math)
+        "#9eadc7" # blue:    markdown quote
+        "#c38bfd" # magenta: purple (types, quantifiers)
+        "#56b6c2" # cyan:    operators
+        "#cfbfad" # white:   beige (punctuation, magic vars)
+        # bright
+        "#5e5c64" # black
+        "#f44747" # red:     illegal
+        "#ffb6c1" # green:   light pink, as before
+        "#ddd678" # yellow:  strings
+        "#aec3e7" # blue:    functions, imports
+        "#c1a8d7" # magenta: yaml/toml keys
+        "#33c7de" # cyan
+        "#ffffff" # white
       ];
+      # previous palette, GNOME default with pinks/lavenders in green/yellow:
+      # "rgb(23,20,33)"   "rgb(192,28,40)"  "rgb(255,173,212)" "rgb(209,187,232)"
+      # "rgb(18,72,139)"  "rgb(163,71,186)" "rgb(42,161,179)"  "rgb(208,207,204)"
+      # "rgb(94,92,100)"  "rgb(246,97,81)"  "rgb(255,182,193)" "rgb(220,208,255)"
+      # "rgb(42,123,222)" "rgb(192,97,203)" "rgb(51,199,222)"  "rgb(255,255,255)"
     };
 
     # virt-manager default qemu
