@@ -33,8 +33,13 @@ in
     };
 
     "org/gnome/shell/extensions/pop-shell" = {
-      active-hint = true; # hint colour left at pop-shell's default, rgb(251,184,108), same as the obsidian accent
       tile-by-default = true;
+      active-hint = true;
+      # these match pop-shell's defaults, pinned so an update can't change them
+      hint-color-rgba = "rgba(251, 184, 108, 1)"; # same as the obsidian accent (#fbb86c)
+      active-hint-border-radius = lib.hm.gvariant.mkUint32 5;
+      gap-inner = lib.hm.gvariant.mkUint32 2;
+      gap-outer = lib.hm.gvariant.mkUint32 2;
     };
     "org/gnome/mutter" = {
       dynamic-workspaces = true;
