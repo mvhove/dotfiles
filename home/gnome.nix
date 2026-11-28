@@ -212,9 +212,7 @@ in
     inherit value;
   }) customKeys;
 
-  # dconf values too fiddly for dconf.settings (nested variants), loaded raw.
-  # extra.ini is enforced every activation; the app grid is only seeded if GNOME hasn't made one yet,
-  # since GNOME rewrites it whenever apps are installed or moved
+  # dconf values too fiddly for dconf.settings (nested variants), loaded raw and enforced every activation
   home.activation.dconfExtra = lib.hm.dag.entryAfter [ "dconfSettings" ] (let
     dconf = "${pkgs.dconf}/bin/dconf";
     withBus = cmd: ''
@@ -226,8 +224,5 @@ in
     '';
   in ''
     ${withBus "${dconf} load / < ${../dotfiles/dconf/extra.ini}"}
-    if [ -z "$(${dconf} read /org/gnome/shell/app-picker-layout 2>/dev/null)" ]; then
-      ${withBus "${dconf} load / < ${../dotfiles/dconf/app-grid.ini}"}
-    fi
   '');
 }
