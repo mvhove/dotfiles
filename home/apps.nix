@@ -44,6 +44,13 @@ in
   # settings.json lives in the repo; edits made in VS Code land there directly
   xdg.configFile."Code/User/settings.json".source = live "vscode/settings.json";
 
+  # --- obsidian ---
+  # vault settings live in the repo (same trick as vscode); the notes themselves come from backup.
+  # workspace.json (open tabs, pane layout) is left out on purpose, it churns constantly
+  home.file = lib.genAttrs
+    (map (f: "Documents/Obsidian Vault/.obsidian/${f}.json") [ "appearance" "app" "core-plugins" "graph" ])
+    (target: { source = live "obsidian/${baseNameOf target}"; });
+
   # --- xdg ---
   xdg.userDirs = {
     enable = true;

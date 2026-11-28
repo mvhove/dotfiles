@@ -74,7 +74,7 @@ cat <<'EOF'
   - Wi-Fi networks (passwords aren't in the repo)
   - sign in: Firefox / Bitwarden, Thunderbird, protonmail-bridge, Steam,
     Signal, Slack, Legcord, Spotify, Zoom, Teams
-  - restore data from backup: ~/Documents, Obsidian vault, Anki, game saves,
+  - restore data from backup: ~/Documents, Obsidian vault notes (settings are in the repo), Anki, game saves,
     VM disk images (/var/lib/libvirt/images), Thunderbird profile
   - commit the new hardware-configuration.nix if this is a new machine
 EOF
