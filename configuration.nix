@@ -157,6 +157,8 @@
       # selected urlbar suggestion + its urls/badges otherwise come from the yellow preset (#c88800)
       "ui.selecteditem" = "#fbb86c";
       "ui.selecteditemtext" = "#1f1f1f";
+      # lets dotfiles/firefox/user{Chrome,Content}.css load (nova's violet accent -> gold)
+      "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
     };
   };
 

@@ -93,6 +93,18 @@ in
   # exact wm gold accent; GNOME's accent setting only offers presets
   xdg.configFile."gtk-4.0/gtk.css".source = ../dotfiles/gtk/gtk4.css;
 
+  # --- firefox ---
+  # nova accent fix (see dotfiles/firefox); profile dirs are random, so link into whichever exist.
+  # a brand new profile picks it up on the next rebuild
+  home.activation.firefoxChrome = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    for p in "$HOME"/.mozilla/firefox/*/; do
+      [ -e "$p/prefs.js" ] || continue
+      run mkdir -p "$p/chrome"
+      run ln -sfn ${../dotfiles/firefox/userChrome.css} "$p/chrome/userChrome.css"
+      run ln -sfn ${../dotfiles/firefox/userContent.css} "$p/chrome/userContent.css"
+    done
+  '';
+
   # --- rstudio ---
   # theme from the vscode colours; rstudio only reads it, so it can live in the store
   xdg.configFile."rstudio/themes/vibe.rstheme".source = ../dotfiles/rstudio/vibe.rstheme;

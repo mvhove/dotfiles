@@ -1,0 +1,6 @@
+/* Firefox's "Nova" design hardcodes a violet accent instead of the system one.
+   Point it back at AccentColor, which the ui.accentcolor pref sets to the wm gold. */
+:root {
+  --color-accent-primary: AccentColor !important;
+  --color-accent-primary-selected: SelectedItem !important;
+}

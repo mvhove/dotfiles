@@ -1,0 +1,7 @@
+/* same as userChrome.css, for Firefox's own pages (settings, new tab, add-ons) only, never websites */
+@-moz-document url-prefix("about:"), url-prefix("chrome:"), url-prefix("moz-extension:") {
+  :root {
+    --color-accent-primary: AccentColor !important;
+    --color-accent-primary-selected: SelectedItem !important;
+  }
+}
