@@ -52,6 +52,7 @@ in
     extraConfig.PROJECTS = "${config.home.homeDirectory}/Projects";
   };
 
+  # works now, it just needed `enable` ~~doesn't appear to work, use ~/.config/mimeapps.list~~
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {

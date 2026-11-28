@@ -4,6 +4,7 @@ let
   flake = "$HOME/nixos";
 in
 {
+  # this might work now, big if true ~~aliases, not presently working~~
   programs.bash = {
     enable = true;
 

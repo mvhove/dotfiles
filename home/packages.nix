@@ -9,6 +9,8 @@ in
   home.packages = with pkgs; [
     # internet / comms
     thunderbird
+    # brave
+    # protonvpn-gui
     protonmail-bridge
     chromium
     chromedriver
@@ -40,8 +42,12 @@ in
     inkscape
     pinta
     vlc
+    # audacity
+    # guvcview
     spotify
     qgis
+    # gramps
+    # pdfarranger
     googleearth-pro
     displaycal
     colord
@@ -61,12 +67,16 @@ in
     codex
     ripgrep
     btop
+    # neofetch
     fastfetch
     duckdb
     yt-dlp
     imagemagick
     ghostscript
     poppler-utils
+    # ocrmypdf
+    # tesseract
+    # rstudioWrapper
     ntfs3g
     (python3.withPackages (ps: with ps; [
       pandas
@@ -82,6 +92,7 @@ in
       geopy
       certifi
       pdf2image
+      # pytesseract
     ]))
 
     # hardware diagnostics

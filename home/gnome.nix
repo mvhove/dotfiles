@@ -14,6 +14,9 @@ let
   customPath = name: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/${name}/";
 in
 {
+  # stuff that can't be changed here
+  # - ~~default apps (browser, photos defaults to brave lmao)~~ now in apps.nix
+  # - ~~firefox~~ (extensions now in configuration.nix), legcord settings
   dconf.settings = {
     "org/gnome/shell" = {
       disable-user-extensions = false;
@@ -81,7 +84,7 @@ in
       location-mode = "path-bar";
     };
 
-    # swap left alt and left super
+    # swapping lalt and lwin functionality
     "org/gnome/desktop/input-sources".xkb-options = [
       "terminate:ctrl_alt_bksp"
       "altwin:swap_lalt_lwin"
@@ -109,6 +112,12 @@ in
     "org/gnome/settings-daemon/plugins/media-keys".custom-keybindings =
       map customPath (lib.attrNames customKeys);
 
+    # unneeded so long as we're defaulting to dark mode
+    #  "org/gnome/terminal/legacy" = {
+    #    theme-variant = "dark";
+    #  };
+
+    # nope this works lmao awesome ~~probably doesn't work, theme name seems unique~~
     "org/gnome/terminal/legacy/profiles:/:b1dcc9dd-5262-4d8d-a863-c897e6d979b9" = {
       use-system-font = false;
       font = "Fira Mono 12";
@@ -122,6 +131,7 @@ in
       ];
     };
 
+    # virt-manager default qemu
     "org/virt-manager/virt-manager/connections" = {
       autoconnect = [ "qemu:///system" ];
       uris = [ "qemu:///system" ];

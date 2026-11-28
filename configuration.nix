@@ -23,6 +23,7 @@
   i18n.defaultLocale = "en_US.UTF-8";
   i18n.supportedLocales = [ "all" ];
 
+  # enable flakes
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = true;
@@ -40,9 +41,11 @@
     isNormalUser = true;
     description = "maeve buckley andersen";
     extraGroups = [ "networkmanager" "wheel" "libvirtd" "kvm" ];
+    # packages: prefer home-manager
   };
 
   # --- hardware / graphics (Intel Arc B580) ---
+  # firmware for intel arc
   hardware.enableAllFirmware = true;
   hardware.logitech.wireless.enable = true;
   hardware.graphics = {
@@ -54,6 +57,7 @@
       libvdpau-va-gl
     ];
   };
+  # ~~enable vulkan~~ actually: hw video decode (iHD / VDPAU) + GTK4 GL renderer
   environment.variables = {
     LIBVA_DRIVER_NAME = "iHD";
     VDPAU_DRIVER = "va_gl";
@@ -73,6 +77,7 @@
     simple-scan
     geary
     gnome-contacts
+    # new (bad) gnome console
     gnome-console
   ];
 
@@ -86,7 +91,9 @@
   };
 
   services.printing.enable = true;
+  # languagetool
   services.languagetool.enable = true;
+  # services.libretranslate.enable = true;
   services.ratbagd.enable = true;
 
   # --- programs ---
@@ -114,6 +121,7 @@
     extraCompatPackages = with pkgs; [ steamtinkerlaunch proton-ge-bin ];
   };
 
+  # virtualization
   virtualisation.libvirtd = {
     enable = true;
     qemu = {
@@ -126,5 +134,5 @@
   programs.virt-manager.enable = true;
 
   # Leave at the release of first install. Do not bump.
-  system.stateVersion = "24.11";
+  system.stateVersion = "24.11"; # Did you read the comment?
 }
