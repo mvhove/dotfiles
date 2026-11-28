@@ -154,8 +154,9 @@
       "ui.highlighttext" = "#1f1f1f";
       "ui.accentcolor" = "#fbb86c";
       "ui.accentcolortext" = "#1f1f1f";
-      # link colour (urlbar suggestion urls, history badges) otherwise comes from the yellow preset
-      "ui.-moz-nativehyperlinktext" = "#fbb86c";
+      # selected urlbar suggestion + its urls/badges otherwise come from the yellow preset (#c88800)
+      "ui.selecteditem" = "#fbb86c";
+      "ui.selecteditemtext" = "#1f1f1f";
     };
   };
 
