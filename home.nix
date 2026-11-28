@@ -18,7 +18,7 @@ let
     grep -q '#fbb86c' $dir/gnome-shell.css
   '';
 
-  workspaces = lib.range 0 9;
+  workspaces = lib.range 1 9; # gnome has no workspace 0
   bind = prefix: mods: lib.listToAttrs (map (n: {
     name = "${prefix}-${toString n}";
     value = [ "${mods}${toString n}" ];
@@ -281,6 +281,9 @@ in
       active-hint-border-radius = lib.hm.gvariant.mkUint32 5;
       gap-inner = lib.hm.gvariant.mkUint32 2;
       gap-outer = lib.hm.gvariant.mkUint32 2;
+      # <Shift><Super>Left/Right stay on move-to-workspace below, so monitor moves only get h/l
+      pop-monitor-left = [ "<Super><Shift>h" ];
+      pop-monitor-right = [ "<Super><Shift>l" ];
     };
     "org/gnome/mutter" = {
       dynamic-workspaces = true;
@@ -346,6 +349,11 @@ in
       panel-run-dialog = [ "<Super>r" ];
       move-to-monitor-left = [ ];
       move-to-monitor-right = [ ];
+      # these collide with pop-shell's focus/workspace keys
+      move-to-monitor-up = [ ];
+      move-to-monitor-down = [ ];
+      minimize = [ ]; # <Super>h = focus left
+      unmaximize = [ ]; # <Super>Down = focus down
       move-to-workspace-left = [ "<Shift><Super>Left" ];
       move-to-workspace-right = [ "<Shift><Super>Right" ];
       switch-to-workspace-left = [ "<Control><Super>Left" ];
@@ -357,7 +365,14 @@ in
     # free up <Super>N for workspace switching
     "org/gnome/shell/keybindings" = {
       toggle-message-tray = [ ];
+      toggle-quick-settings = [ ]; # <Super>s = pop-shell stacking
     } // lib.mapAttrs (_: _: [ ]) (bind "switch-to-application" "");
+
+    # pop-shell does tiling, <Super>Left/Right = focus
+    "org/gnome/mutter/keybindings" = {
+      toggle-tiled-left = [ ];
+      toggle-tiled-right = [ ];
+    };
 
     "org/gnome/settings-daemon/plugins/media-keys".custom-keybindings =
       map customPath (lib.attrNames customKeys);
