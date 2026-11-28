@@ -20,18 +20,13 @@ in
     slack
     teams-for-linux
     zoom-us
-    karere
-    localsend
-    qbittorrent
     remmina
 
     # desktop
     gnome-tweaks
     gnomeExtensions.tray-icons-reloaded
     gnomeExtensions.pop-shell
-    pcmanfm
     pavucontrol
-    popsicle
 
     # productivity / media
     libreoffice
@@ -39,25 +34,19 @@ in
     anki-bin
     gimp
     inkscape
-    pinta
     vlc
     # audacity
     # guvcview
     spotify
     qgis
     # gramps
-    # pdfarranger
+    pdfarranger
     googleearth-pro
-    displaycal
-    colord
 
     # games
     lutris
     prismlauncher
-    jdk21
-    dosbox
     protontricks
-    protonup-qt
     wineWow64Packages.stable
     winetricks
 
@@ -73,10 +62,9 @@ in
     imagemagick
     ghostscript
     poppler-utils
-    # ocrmypdf
-    # tesseract
-    # rstudioWrapper
-    ntfs3g
+    ocrmypdf
+    tesseract
+    rstudioWrapper
     (python3.withPackages (ps: with ps; [
       pandas
       numpy
@@ -89,9 +77,8 @@ in
       lxml
       xlrd
       geopy
-      certifi
       pdf2image
-      # pytesseract
+      pytesseract
     ]))
 
     # hardware diagnostics
@@ -99,9 +86,6 @@ in
     lshw
     pciutils
     openrgb-with-all-plugins
-    intel-gpu-tools
-    mesa-demos
-    vulkan-tools
 
     # fonts
     fira

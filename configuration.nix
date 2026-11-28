@@ -33,7 +33,6 @@
     dates = "weekly";
     options = "--delete-older-than 14d";
   };
-  nix.optimise.automatic = true; # one-time pass over the existing store
   nixpkgs.config.allowUnfree = true;
   nixpkgs.config.permittedInsecurePackages = [ "googleearth-pro-7.3.7.1155" ];
 
@@ -136,11 +135,13 @@
     };
   };
 
+  programs.gamemode.enable = true;
+
   programs.steam = {
     enable = true;
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
-    extraPackages = with pkgs; [ libkrb5 keyutils gamemode gamescope steamtinkerlaunch ];
+    extraPackages = with pkgs; [ libkrb5 keyutils gamescope ];
     extraCompatPackages = with pkgs; [ steamtinkerlaunch proton-ge-bin ];
   };
 
