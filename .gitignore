@@ -1,5 +1,2 @@
-# no backups
-**/*.bak
-
-# no device-specific settings
-*.option
+result
+result-*

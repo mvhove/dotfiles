@@ -1,0 +1,101 @@
+{ lib, ... }:
+
+let
+  workspaces = lib.range 0 9;
+  bind = prefix: mods: lib.listToAttrs (map (n: {
+    name = "${prefix}-${toString n}";
+    value = [ "${mods}${toString n}" ];
+  }) workspaces);
+
+  customKeys = {
+    custom0 = { binding = "<Super>t"; command = "gnome-terminal"; name = "Open Terminal"; };
+    custom1 = { binding = "<Super>f"; command = "firefox";        name = "Open Firefox"; };
+  };
+  customPath = name: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/${name}/";
+in
+{
+  dconf.settings = {
+    "org/gnome/shell" = {
+      disable-user-extensions = false;
+      enabled-extensions = [
+        "pop-shell@system76.com"
+        "trayIconsReloaded@selfmade.pl"
+      ];
+      favorite-apps = [
+        "firefox.desktop"
+        "legcord.desktop"
+        "org.gnome.Terminal.desktop"
+        "org.gnome.Nautilus.desktop"
+      ];
+    };
+
+    "org/gnome/shell/extensions/pop-shell".active-hint = true;
+    "org/gnome/mutter".dynamic-workspaces = true;
+    "org/gnome/desktop/peripherals/mouse".accel-profile = "flat";
+    "org/gnome/settings-daemon/plugins/color".night-light-enabled = false;
+    "org/gnome/settings-daemon/plugins/power".idle-dim = false;
+
+    "org/gnome/desktop/interface" = {
+      color-scheme = "prefer-dark";
+      clock-format = "12h";
+      clock-show-weekday = true;
+      font-name = "Fira Sans Semi-Light 10";
+      document-font-name = "Roboto 11";
+      monospace-font-name = "Fira Mono 11";
+      titlebar-font = "Fira Sans Semi-Bold 10";
+    };
+
+    "org/gtk/settings/file-chooser".clock-format = "12h";
+    "org/gtk/gtk4/settings/file-chooser".show-hidden = true;
+
+    # swap left alt and left super
+    "org/gnome/desktop/input-sources".xkb-options = [
+      "terminate:ctrl_alt_bksp"
+      "altwin:swap_lalt_lwin"
+    ];
+
+    "org/gnome/desktop/wm/keybindings" = {
+      maximize = [ "<Super>m" ];
+      close = [ "<Super>q" ];
+      panel-run-dialog = [ "<Super>r" ];
+      move-to-monitor-left = [ ];
+      move-to-monitor-right = [ ];
+      move-to-workspace-left = [ "<Shift><Super>Left" ];
+      move-to-workspace-right = [ "<Shift><Super>Right" ];
+      switch-to-workspace-left = [ "<Control><Super>Left" ];
+      switch-to-workspace-right = [ "<Control><Super>Right" ];
+    }
+    // bind "switch-to-workspace" "<Super>"
+    // bind "move-to-workspace" "<Shift><Super>";
+
+    # free up <Super>N for workspace switching
+    "org/gnome/shell/keybindings" = {
+      toggle-message-tray = [ ];
+    } // lib.mapAttrs (_: _: [ ]) (bind "switch-to-application" "");
+
+    "org/gnome/settings-daemon/plugins/media-keys".custom-keybindings =
+      map customPath (lib.attrNames customKeys);
+
+    "org/gnome/terminal/legacy/profiles:/:b1dcc9dd-5262-4d8d-a863-c897e6d979b9" = {
+      use-system-font = false;
+      font = "Fira Mono 12";
+      foreground-color = "rgb(208,207,204)";
+      background-color = "rgb(23,20,33)";
+      palette = [
+        "rgb(23,20,33)"   "rgb(192,28,40)"  "rgb(255,173,212)" "rgb(209,187,232)"
+        "rgb(18,72,139)"  "rgb(163,71,186)" "rgb(42,161,179)"  "rgb(208,207,204)"
+        "rgb(94,92,100)"  "rgb(246,97,81)"  "rgb(255,182,193)" "rgb(220,208,255)"
+        "rgb(42,123,222)" "rgb(192,97,203)" "rgb(51,199,222)"  "rgb(255,255,255)"
+      ];
+    };
+
+    "org/virt-manager/virt-manager/connections" = {
+      autoconnect = [ "qemu:///system" ];
+      uris = [ "qemu:///system" ];
+    };
+  }
+  // lib.mapAttrs' (name: value: {
+    name = lib.removeSuffix "/" (lib.removePrefix "/" (customPath name));
+    inherit value;
+  }) customKeys;
+}
