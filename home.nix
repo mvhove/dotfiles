@@ -276,6 +276,7 @@ in
       tile-by-default = true;
       active-hint = true;
       stacking-with-mouse = false; # dragging a window onto another made a tab stack by accident
+      mouse-cursor-follows-active-window = false; # cursor jumped to the window focused by keyboard
       # these match pop-shell's defaults, pinned so an update can't change them
       hint-color-rgba = "rgba(251, 184, 108, 1)"; # same as the obsidian accent (#fbb86c)
       active-hint-border-radius = lib.hm.gvariant.mkUint32 5;
