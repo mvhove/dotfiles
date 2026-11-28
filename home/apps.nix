@@ -89,10 +89,30 @@ in
     ];
   };
 
-  # GNOME rewrites monitors.xml itself, so seed it once instead of managing it
-  home.activation.seedMonitors = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if [ ! -e "$HOME/.config/monitors.xml" ]; then
-      run install -Dm644 ${../dotfiles/monitors.xml} "$HOME/.config/monitors.xml"
+  # --- seeded configs ---
+  # these apps rewrite their own config (replacing any symlink), so copy them in once on a
+  # fresh install instead of managing them. never overwrites. to update the repo copy: cp it back
+  home.activation.seedConfigs = lib.hm.dag.entryAfter [ "writeBoundary" ] (lib.concatMapStrings (f: ''
+    if [ ! -e "$HOME/.config/${f}" ]; then
+      run install -Dm644 ${../dotfiles/seed + "/${f}"} "$HOME/.config/${f}"
     fi
-  '';
+  '') [
+    "monitors.xml"        # GNOME display layout
+    "GIMP/3.0/gimprc"     # GIMP prefs
+    "GIMP/3.0/shortcutsrc"
+    "inkscape/preferences.xml"
+    "vlc/vlcrc"           # just: no privacy prompt, fetch metadata online
+    "gtk-3.0/bookmarks"   # nautilus sidebar
+  ]);
+
+  # --- scrivener (wine) ---
+  # needs ~/.wine-scrivener restored from backup
+  xdg.desktopEntries.scrivener = let
+    prefix = "${config.home.homeDirectory}/.wine-scrivener";
+  in {
+    name = "Scrivener 3";
+    exec = ''env WINEPREFIX=${prefix} wine "${prefix}/drive_c/Program Files/Scrivener3/Scrivener.exe"'';
+    icon = "${prefix}/drive_c/Program Files/Scrivener3/resources/icon.ico";
+    categories = [ "Office" ];
+  };
 }

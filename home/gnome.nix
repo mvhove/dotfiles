@@ -32,7 +32,10 @@ in
       ];
     };
 
-    "org/gnome/shell/extensions/pop-shell".active-hint = true;
+    "org/gnome/shell/extensions/pop-shell" = {
+      active-hint = true; # hint colour left at pop-shell's default, rgb(251,184,108), same as the obsidian accent
+      tile-by-default = true;
+    };
     "org/gnome/mutter" = {
       dynamic-workspaces = true;
       edge-tiling = false; # pop-shell does tiling
