@@ -9,4 +9,5 @@
    which GNOME only feeds the yellow preset (#c88800); use the gold instead */
 :root, .urlbarView {
   --link-color: AccentColor !important;
+  --urlbarview-text-color-action: AccentColor !important; /* nova urlbar urls use this, not --link-color */
 }

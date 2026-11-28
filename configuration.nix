@@ -157,6 +157,8 @@
       # selected urlbar suggestion + its urls/badges otherwise come from the yellow preset (#c88800)
       "ui.selecteditem" = "#fbb86c";
       "ui.selecteditemtext" = "#1f1f1f";
+      # LinkText in firefox's own ui (urlbar urls, badges); GNOME otherwise feeds it the yellow preset
+      "ui.-moz-hyperlinktext" = "#fbb86c";
       # lets dotfiles/firefox/user{Chrome,Content}.css load (nova's violet accent -> gold)
       "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
     };
