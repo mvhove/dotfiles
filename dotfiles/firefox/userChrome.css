@@ -20,6 +20,7 @@
 }
 .urlbarView-row:not([selected]) .urlbarView-type-icon {
   fill: #fbb86c !important;
+  fill-opacity: 1 !important; /* nova draws these clock/star badges semi-transparent */
 }
 
 /* urlbar focus outline/border: nova draws a translucent violet-or-accent mix, make it solid gold */
