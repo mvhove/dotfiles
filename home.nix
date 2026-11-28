@@ -347,7 +347,7 @@ in
       "terminate:ctrl_alt_bksp"
       "altwin:swap_lalt_lwin"
       # compose key for accents, dashes, quotes (sequences: ~/.XCompose below)
-      "compose:rctrl"
+      "compose:ralt"
     ];
 
     "org/gnome/desktop/wm/keybindings" = {
@@ -531,7 +531,7 @@ in
     (map (f: "Documents/Obsidian Vault/.obsidian/${f}.json") [ "appearance" "app" "core-plugins" "graph" ])
     (target: { source = live "obsidian/${baseNameOf target}"; })
   # --- compose ---
-  # compose (right ctrl): defaults cover — – … − « » “ ” ‘ ’ and french letters
+  # compose (right alt): defaults cover — – … − « » “ ” ‘ ’ and french letters
   # e.g. --- —, --. –, .. …, -_ −, << «, <" “, 'e é, `e è, ^e ê, ,c ç, oe œ
   // {
     ".XCompose".text = ''
