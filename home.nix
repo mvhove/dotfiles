@@ -277,6 +277,7 @@ in
 
     # french-first order; a custom table replaces the built-in one, capitals included
     "org/gnome/shell/extensions/accent-hold" = {
+      press-and-hold = false; # held letters just repeat; the picker is <Super>e only
       pick-on-release = true; # letting go of the held letter types the highlighted accent
       accents = builtins.toJSON {
         a = [ "à" "â" "æ" "ä" "á" "ã" "å" ];  A = [ "À" "Â" "Æ" "Ä" "Á" "Ã" "Å" ];
