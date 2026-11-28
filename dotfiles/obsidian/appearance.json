@@ -1,4 +1,7 @@
 {
   "accentColor": "#fbb86c",
-  "showRibbon": true
+  "showRibbon": true,
+  "interfaceFontFamily": "Fira Sans",
+  "textFontFamily": "IBM Plex Serif",
+  "monospaceFontFamily": "Fira Mono"
 }
