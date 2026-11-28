@@ -275,17 +275,20 @@ in
     "org/gnome/shell/extensions/user-theme".name = "Gold";
 
     # french-first order (gpt's suggestion); a custom table replaces the built-in one, capitals included
-    "org/gnome/shell/extensions/accent-hold".accents = builtins.toJSON {
-      a = [ "à" "â" "æ" "ä" "á" "ã" "å" ];  A = [ "À" "Â" "Æ" "Ä" "Á" "Ã" "Å" ];
-      e = [ "é" "è" "ê" "ë" "ē" ];          E = [ "É" "È" "Ê" "Ë" "Ē" ];
-      i = [ "î" "ï" "í" "ì" "ī" ];          I = [ "Î" "Ï" "Í" "Ì" "Ī" ];
-      o = [ "ô" "œ" "ö" "ó" "ò" "ø" "õ" ];  O = [ "Ô" "Œ" "Ö" "Ó" "Ò" "Ø" "Õ" ];
-      u = [ "ù" "û" "ü" "ú" "ū" ];          U = [ "Ù" "Û" "Ü" "Ú" "Ū" ];
-      c = [ "ç" "ć" "č" ];                  C = [ "Ç" "Ć" "Č" ];
-      n = [ "ñ" "ń" ];                      N = [ "Ñ" "Ń" ];
-      y = [ "ÿ" "ý" ];                      Y = [ "Ÿ" "Ý" ];
-      s = [ "ß" "š" ];                      S = [ "Š" ];
-      z = [ "ž" "ź" "ż" ];                  Z = [ "Ž" "Ź" "Ż" ];
+    "org/gnome/shell/extensions/accent-hold" = {
+      pick-on-release = true; # letting go of the held letter types the highlighted accent
+      accents = builtins.toJSON {
+        a = [ "à" "â" "æ" "ä" "á" "ã" "å" ];  A = [ "À" "Â" "Æ" "Ä" "Á" "Ã" "Å" ];
+        e = [ "é" "è" "ê" "ë" "ē" ];          E = [ "É" "È" "Ê" "Ë" "Ē" ];
+        i = [ "î" "ï" "í" "ì" "ī" ];          I = [ "Î" "Ï" "Í" "Ì" "Ī" ];
+        o = [ "ô" "œ" "ö" "ó" "ò" "ø" "õ" ];  O = [ "Ô" "Œ" "Ö" "Ó" "Ò" "Ø" "Õ" ];
+        u = [ "ù" "û" "ü" "ú" "ū" ];          U = [ "Ù" "Û" "Ü" "Ú" "Ū" ];
+        c = [ "ç" "ć" "č" ];                  C = [ "Ç" "Ć" "Č" ];
+        n = [ "ñ" "ń" ];                      N = [ "Ñ" "Ń" ];
+        y = [ "ÿ" "ý" ];                      Y = [ "Ÿ" "Ý" ];
+        s = [ "ß" "š" ];                      S = [ "Š" ];
+        z = [ "ž" "ź" "ż" ];                  Z = [ "Ž" "Ź" "Ż" ];
+      };
     };
 
     "org/gnome/shell/extensions/pop-shell" = {
