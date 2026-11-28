@@ -27,8 +27,8 @@ let
   customKeys = {
     custom0 = { binding = "<Super>t"; command = "gnome-terminal"; name = "Open Terminal"; };
     custom1 = { binding = "<Super>f"; command = "firefox";        name = "Open Firefox"; };
-    # full emoji window (picked emoji goes to the clipboard; paste with ctrl+v)
-    custom2 = { binding = "<Super>period"; command = "ibus emoji"; name = "Emoji Picker"; };
+    # gnome characters (ibus emoji picker can't set the clipboard on wayland)
+    custom2 = { binding = "<Super>period"; command = "gnome-characters"; name = "Characters"; };
   };
   customPath = name: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/${name}/";
 
@@ -89,6 +89,7 @@ in
     gnomeExtensions.tray-icons-reloaded
     gnomeExtensions.pop-shell
     gnomeExtensions.user-themes # gold shell theme, see the gnome section
+    gnomeExtensions.accent-hold # hold a letter for accents; trialling against compose
 
     # productivity / media
     libreoffice
@@ -262,6 +263,7 @@ in
         "pop-shell@system76.com"
         "trayIconsReloaded@selfmade.pl"
         "user-theme@gnome-shell-extensions.gcampax.github.com" # loads the gold shell theme
+        "accent-hold@griffit.gmail.com"
       ];
       favorite-apps = [
         "firefox.desktop"
@@ -344,6 +346,8 @@ in
     "org/gnome/desktop/input-sources".xkb-options = [
       "terminate:ctrl_alt_bksp"
       "altwin:swap_lalt_lwin"
+      # compose key for accents, dashes, quotes (sequences: ~/.XCompose below)
+      "compose:rctrl"
     ];
 
     "org/gnome/desktop/wm/keybindings" = {
@@ -457,19 +461,8 @@ in
       scaling = 0;
     };
 
-    # clear ibus's inline emoji hotkey so Super+. reaches custom2 (full window)
+    # ibus grabs Super+. for its emoji typing by default; clear it so custom2 gets it
     "desktop/ibus/panel/emoji".hotkey = lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
-    # emoji picker (Super+.) favourites
-    "desktop/ibus/panel/emoji".favorites = [
-      # dashes, ellipsis, minus
-      "—" "–" "…" "−"
-      # quotation marks; last entry is U+202F narrow nbsp (inside guillemets)
-      "“" "”" "‘" "’" "«" "»" " "
-      # french lowercase, most-used first
-      "é" "è" "ê" "à" "ç" "ô" "œ" "ï" "â" "û" "î" "ë" "ù" "ü" "ÿ" "æ"
-      # french uppercase, same order
-      "É" "È" "Ê" "À" "Ç" "Ô" "Œ" "Ï" "Â" "Û" "Î" "Ë" "Ù" "Ü" "Ÿ" "Æ"
-    ];
 
     # file roller
     "org/gnome/file-roller/dialogs/extract".skip-newer = false;
@@ -536,7 +529,17 @@ in
   # workspace.json (open tabs, pane layout) is left out on purpose, it churns constantly
   home.file = lib.genAttrs
     (map (f: "Documents/Obsidian Vault/.obsidian/${f}.json") [ "appearance" "app" "core-plugins" "graph" ])
-    (target: { source = live "obsidian/${baseNameOf target}"; });
+    (target: { source = live "obsidian/${baseNameOf target}"; })
+  # --- compose ---
+  # compose (right ctrl): defaults cover — – … − « » “ ” ‘ ’ and french letters
+  # e.g. --- —, --. –, .. …, -_ −, << «, <" “, 'e é, `e è, ^e ê, ,c ç, oe œ
+  // {
+    ".XCompose".text = ''
+      include "%L"
+      # narrow no-break space (inside guillemets); space space is the regular nbsp
+      <Multi_key> <space> <n> : " " U202F
+    '';
+  };
 
   # --- xdg ---
   xdg.userDirs = {
