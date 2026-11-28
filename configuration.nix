@@ -14,8 +14,6 @@
   boot.initrd.kernelModules = [ "i915" ];
   boot.kernelParams = [ "hid_apple.fnmode=2" ];
   boot.supportedFilesystems = [ "ntfs" ];
-  boot.initrd.luks.devices."luks-237937b7-6688-444b-a2ef-e87c4ecbb863".device =
-    "/dev/disk/by-uuid/237937b7-6688-444b-a2ef-e87c4ecbb863";
 
   # --- system ---
   networking.hostName = "nixos";
@@ -83,7 +81,21 @@
   services.ratbagd.enable = true;
 
   # --- programs ---
-  programs.firefox.enable = true;
+  programs.firefox = {
+    enable = true;
+    languagePacks = [ "fr" ];
+    # force-installed on every profile; sign-in (Bitwarden, sync) is still manual
+    policies.ExtensionSettings = let
+      amo = id: {
+        installation_mode = "force_installed";
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/${id}/latest.xpi";
+      };
+    in {
+      "{446900e4-71c2-419f-a6a7-df9c091e268b}" = amo "{446900e4-71c2-419f-a6a7-df9c091e268b}"; # Bitwarden
+      "uBlock0@raymondhill.net" = amo "uBlock0@raymondhill.net";
+      "fr-dicollecte@dictionaries.addons.mozilla.org" = amo "fr-dicollecte@dictionaries.addons.mozilla.org";
+    };
+  };
 
   programs.steam = {
     enable = true;

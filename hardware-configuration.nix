@@ -27,6 +27,9 @@
       options = [ "fmask=0077" "dmask=0077" ];
     };
 
+  # encrypted swap (the graphical installer puts this in configuration.nix)
+  boot.initrd.luks.devices."luks-237937b7-6688-444b-a2ef-e87c4ecbb863".device = "/dev/disk/by-uuid/237937b7-6688-444b-a2ef-e87c4ecbb863";
+
   swapDevices =
     [ { device = "/dev/disk/by-uuid/94cfe802-0631-44c5-b68d-11791d27d956"; }
     ];

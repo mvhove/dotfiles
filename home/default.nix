@@ -5,6 +5,7 @@
     ./packages.nix
     ./shell.nix
     ./gnome.nix
+    ./apps.nix
   ];
 
   home.username = "mvhove";

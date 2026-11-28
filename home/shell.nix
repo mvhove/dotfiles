@@ -10,8 +10,7 @@ in
     shellAliases = {
       nixconf = "$EDITOR ${flake}/configuration.nix";
       homeconf = "$EDITOR ${flake}/home";
-      rebuild = "sudo nixos-rebuild switch --flake ${flake}";
-      upgrade = "nix flake update --flake ${flake} && sudo nixos-rebuild switch --flake ${flake}";
+      rebuild = "nix flake update --flake ${flake} && sudo nixos-rebuild switch --flake ${flake}";
       fuck = "sudo $(history -p !!)";
     };
 

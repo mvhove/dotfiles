@@ -56,10 +56,7 @@ in
     wineWow64Packages.stable
     winetricks
 
-    # dev / cli
-    git
-    gh
-    vscode
+    # dev / cli (git, gh, vscode: see apps.nix)
     claude-code
     codex
     ripgrep

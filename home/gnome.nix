@@ -30,10 +30,27 @@ in
     };
 
     "org/gnome/shell/extensions/pop-shell".active-hint = true;
-    "org/gnome/mutter".dynamic-workspaces = true;
+    "org/gnome/mutter" = {
+      dynamic-workspaces = true;
+      edge-tiling = false; # pop-shell does tiling
+    };
     "org/gnome/desktop/peripherals/mouse".accel-profile = "flat";
-    "org/gnome/settings-daemon/plugins/color".night-light-enabled = false;
-    "org/gnome/settings-daemon/plugins/power".idle-dim = false;
+    "org/gnome/settings-daemon/plugins/color" = {
+      night-light-enabled = false;
+      night-light-schedule-automatic = false;
+    };
+
+    # never blank, dim, or sleep on AC
+    "org/gnome/desktop/session".idle-delay = lib.hm.gvariant.mkUint32 0;
+    "org/gnome/settings-daemon/plugins/power" = {
+      idle-dim = false;
+      sleep-inactive-ac-type = "nothing";
+      power-button-action = "interactive";
+    };
+
+    "org/gnome/GWeather4".temperature-unit = "fahrenheit";
+    "org/gnome/TextEditor".style-scheme = "peninsula-dark";
+    "org/virt-manager/virt-manager".xmleditor-enabled = true;
 
     "org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
@@ -45,8 +62,24 @@ in
       titlebar-font = "Fira Sans Semi-Bold 10";
     };
 
-    "org/gtk/settings/file-chooser".clock-format = "12h";
-    "org/gtk/gtk4/settings/file-chooser".show-hidden = true;
+    # GTK3 file chooser
+    "org/gtk/settings/file-chooser" = {
+      clock-format = "12h";
+      show-hidden = true;
+      show-size-column = true;
+      show-type-column = true;
+      sort-column = "modified";
+      sort-order = "descending";
+      sort-directories-first = false;
+      location-mode = "path-bar";
+    };
+    # GTK4 file chooser
+    "org/gtk/gtk4/settings/file-chooser" = {
+      show-hidden = true;
+      view-type = "list";
+      sort-directories-first = true;
+      location-mode = "path-bar";
+    };
 
     # swap left alt and left super
     "org/gnome/desktop/input-sources".xkb-options = [
