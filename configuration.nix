@@ -8,10 +8,11 @@
     enable = true;
     consoleMode = "max";
     memtest86.enable = true;
+    configurationLimit = 10; # keep /boot (512M) from filling with kernels
   };
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
-  boot.initrd.kernelModules = [ "i915" ];
+  boot.initrd.kernelModules = [ "xe" ]; # Arc B580 (Battlemage); early KMS for the LUKS prompt
   boot.kernelParams = [ "hid_apple.fnmode=2" ];
   boot.supportedFilesystems = [ "ntfs" ];
 
@@ -22,7 +23,16 @@
   i18n.defaultLocale = "en_US.UTF-8";
   i18n.supportedLocales = [ "all" ];
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings = {
+    experimental-features = [ "nix-command" "flakes" ];
+    auto-optimise-store = true;
+  };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+  nix.optimise.automatic = true; # one-time pass over the existing store
   nixpkgs.config.allowUnfree = true;
   nixpkgs.config.permittedInsecurePackages = [ "googleearth-pro-7.3.7.1155" ];
 
@@ -32,16 +42,15 @@
     extraGroups = [ "networkmanager" "wheel" "libvirtd" "kvm" ];
   };
 
-  # --- hardware / graphics (Intel Arc) ---
+  # --- hardware / graphics (Intel Arc B580) ---
   hardware.enableAllFirmware = true;
   hardware.logitech.wireless.enable = true;
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
     extraPackages = with pkgs; [
-      intel-media-driver
-      intel-vaapi-driver
-      intel-compute-runtime
+      intel-media-driver # VA-API (iHD)
+      intel-compute-runtime # OpenCL / Level Zero
       libvdpau-va-gl
     ];
   };
