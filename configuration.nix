@@ -159,6 +159,10 @@
       "ui.selecteditemtext" = "#1f1f1f";
       # LinkText in firefox's own ui (urlbar urls, badges); GNOME otherwise feeds it the yellow preset
       "ui.-moz-hyperlinktext" = "#fbb86c";
+      # default link colour on dark pages (sites that style their own links keep theirs);
+      # light pages stay blue, gold on white is unreadable
+      "browser.anchor_color.dark" = "#fbb86c";
+      "browser.active_color.dark" = "#fbb86c";
       # lets dotfiles/firefox/user{Chrome,Content}.css load (nova's violet accent -> gold)
       "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
     };
