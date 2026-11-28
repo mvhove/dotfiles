@@ -142,7 +142,7 @@ in
       cursor-background-color = "#ffadd4";
       cursor-foreground-color = "#1f1f1f";
       highlight-colors-set = true;
-      highlight-background-color = "#c38bfd";
+      highlight-background-color = "#ffadd4";
       highlight-foreground-color = "#1f1f1f";
       palette = [
         # normal
