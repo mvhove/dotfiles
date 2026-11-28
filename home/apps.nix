@@ -89,6 +89,10 @@ in
     ];
   };
 
+  # --- rstudio ---
+  # theme from the vscode colours; rstudio only reads it, so it can live in the store
+  xdg.configFile."rstudio/themes/vibe.rstheme".source = ../dotfiles/rstudio/vibe.rstheme;
+
   # --- seeded configs ---
   # these apps rewrite their own config (replacing any symlink), so copy them in once on a
   # fresh install instead of managing them. never overwrites. to update the repo copy: cp it back
@@ -103,6 +107,8 @@ in
     "inkscape/preferences.xml"
     "vlc/vlcrc"           # just: no privacy prompt, fetch metadata online
     "gtk-3.0/bookmarks"   # nautilus sidebar
+    "rstudio/rstudio-prefs.json" # theme, font size
+    "RStudio/config.json" # desktop app: editor font
   ]);
 
   # --- scrivener (wine) ---
