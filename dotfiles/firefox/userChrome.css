@@ -16,6 +16,7 @@
    variables above, so set it on the elements themselves */
 .urlbarView-row:not([selected]) :is(.urlbarView-url, .urlbarView-explanation, .urlbarView-action) {
   color: #fbb86c !important;
+  font-weight: 500 !important; /* small text is too thin to show the full gold; delete to go back to regular */
 }
 .urlbarView-row:not([selected]) .urlbarView-type-icon {
   fill: #fbb86c !important;
