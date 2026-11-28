@@ -27,6 +27,8 @@ let
   customKeys = {
     custom0 = { binding = "<Super>t"; command = "gnome-terminal"; name = "Open Terminal"; };
     custom1 = { binding = "<Super>f"; command = "firefox";        name = "Open Firefox"; };
+    # full emoji window (picked emoji goes to the clipboard; paste with ctrl+v)
+    custom2 = { binding = "<Super>period"; command = "ibus emoji"; name = "Emoji Picker"; };
   };
   customPath = name: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/${name}/";
 
@@ -455,6 +457,8 @@ in
       scaling = 0;
     };
 
+    # clear ibus's inline emoji hotkey so Super+. reaches custom2 (full window)
+    "desktop/ibus/panel/emoji".hotkey = lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
     # emoji picker (Super+.) favourites
     "desktop/ibus/panel/emoji".favorites = [
       # dashes, ellipsis, minus
