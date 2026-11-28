@@ -153,6 +153,8 @@ in
     fira
     ibm-plex
     roboto
+    roboto-slab
+    source-serif
   ] ++ nerdFonts;
 
   # ===== shell =====
@@ -332,10 +334,14 @@ in
       accent-color = "yellow"; # closest preset to the wm gold #fbb86c; apps get the exact gold via dotfiles/gtk/gtk4.css
       clock-format = "12h";
       clock-show-weekday = true;
-      font-name = "Fira Sans Semi-Light 10";
-      document-font-name = "Roboto 11";
+      font-name = "Fira Sans Semi-Light 10"; # pango's semi-light (350) is fira's Book face; "Book" would pick Regular
+      document-font-name = "Roboto Slab 11"; # trial, was Roboto 11
       monospace-font-name = "Fira Mono 11";
-      titlebar-font = "Fira Sans Semi-Bold 10";
+    };
+
+    "org/gnome/desktop/wm/preferences" = {
+      titlebar-font = "Fira Sans SemiBold 10";
+      titlebar-uses-system-font = false;
     };
 
     # GTK3 file chooser

@@ -88,6 +88,12 @@
     # new (bad) gnome console
     gnome-console
   ];
+  # what "sans-serif"/"serif"/"monospace" mean to apps and sites (fonts are in home.nix)
+  fonts.fontconfig.defaultFonts = {
+    sansSerif = [ "Fira Sans" ];
+    serif = [ "Source Serif 4" ];
+    monospace = [ "Fira Mono" ];
+  };
 
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
