@@ -456,7 +456,18 @@ in
     };
 
     # emoji picker (Super+.) favourites
-    "desktop/ibus/panel/emoji".favorites = [ "—" "é" "ô" ];
+    "desktop/ibus/panel/emoji".favorites = [
+      # dashes, ellipsis, minus
+      "—" "–" "…" "−"
+      # quotation marks; last entry is U+202F narrow nbsp (inside guillemets)
+      "“" "”" "‘" "’" "«" "»" "„" " "
+      # french lowercase, most-used first
+      "é" "è" "ê" "à" "ç" "ô" "œ" "ï" "â" "û" "î" "ë" "ù" "ü" "ÿ" "æ"
+      # french uppercase, same order
+      "É" "È" "Ê" "À" "Ç" "Ô" "Œ" "Ï" "Â" "Û" "Î" "Ë" "Ù" "Ü" "Ÿ" "Æ"
+      # symbols
+      "±" "×" "°" "§" "†" "‡" "′" "″" "½" "¼" "¾"
+    ];
 
     # file roller
     "org/gnome/file-roller/dialogs/extract".skip-newer = false;
