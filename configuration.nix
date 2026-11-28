@@ -16,6 +16,16 @@
   boot.kernelParams = [ "hid_apple.fnmode=2" ];
   boot.supportedFilesystems = [ "ntfs" ];
 
+  # --- disks ---
+  # (here, not hardware-configuration.nix, since install.sh regenerates that)
+  fileSystems."/".options = [ "compress=zstd" ]; # new writes only; old files stay as they are
+  services.btrfs.autoScrub = {
+    enable = true;
+    interval = "monthly";
+    fileSystems = [ "/" ];
+  };
+  services.fwupd.enable = true; # firmware updates (bios, nvme, logitech receiver) via gnome software / fwupdmgr
+
   # --- system ---
   networking.hostName = "nixos";
   networking.networkmanager.enable = true;
