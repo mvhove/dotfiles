@@ -126,6 +126,7 @@ in
     poppler-utils
     ocrmypdf
     tesseract
+    popsicle
     # rstudioWrapper # quarto asserts pandoc < 3.8, nixpkgs has 3.11 (2026-11-24)
     (python3.withPackages (ps: with ps; [
       pandas
