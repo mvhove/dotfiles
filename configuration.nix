@@ -149,6 +149,11 @@
       "browser.toolbars.bookmarks.visibility" = "always";
       "browser.download.autohideButton" = false;
       "general.autoScroll" = true;
+      # selection + form controls in the wm gold (GNOME can only hand firefox its nearest preset)
+      "ui.highlight" = "#fbb86c";
+      "ui.highlighttext" = "#1f1f1f";
+      "ui.accentcolor" = "#fbb86c";
+      "ui.accentcolortext" = "#1f1f1f";
     };
   };
 

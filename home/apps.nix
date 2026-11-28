@@ -89,6 +89,10 @@ in
     ];
   };
 
+  # --- gtk4 / libadwaita ---
+  # exact wm gold accent; GNOME's accent setting only offers presets
+  xdg.configFile."gtk-4.0/gtk.css".source = ../dotfiles/gtk/gtk4.css;
+
   # --- rstudio ---
   # theme from the vscode colours; rstudio only reads it, so it can live in the store
   xdg.configFile."rstudio/themes/vibe.rstheme".source = ../dotfiles/rstudio/vibe.rstheme;

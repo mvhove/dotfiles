@@ -66,7 +66,7 @@ in
 
     "org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
-      accent-color = "pink"; # closest GNOME accent to #ffadd4
+      accent-color = "yellow"; # closest preset to the wm gold #fbb86c; apps get the exact gold via dotfiles/gtk/gtk4.css
       clock-format = "12h";
       clock-show-weekday = true;
       font-name = "Fira Sans Semi-Light 10";
@@ -142,8 +142,8 @@ in
       cursor-background-color = "#ffadd4";
       cursor-foreground-color = "#1f1f1f";
       highlight-colors-set = true;
-      highlight-background-color = "#d56199"; # GNOME pink accent, same as selections everywhere else
-      highlight-foreground-color = "#ffffff";
+      highlight-background-color = "#fbb86c"; # wm gold, same as selections everywhere else
+      highlight-foreground-color = "#1f1f1f";
       palette = [
         # normal
         "#1f1f1f" # black
