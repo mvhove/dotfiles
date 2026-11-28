@@ -58,8 +58,8 @@ mv "$hw.new" "$hw"
 say "hardware config changes vs. the repo:"
 nix shell nixpkgs#git -c git --no-pager diff --stat -- hardware-configuration.nix || true
 
-read -rp $'\nBuild and switch to this config now? [y/N] ' ok </dev/tty
-[[ "$ok" =~ ^[Yy]$ ]] || { echo "stopped. run: sudo nixos-rebuild switch --flake $DEST#nixos"; exit 0; }
+read -rp $'\nBuild and switch to this config now? [Y/n] ' ok </dev/tty
+[[ ! "$ok" =~ ^[Nn] ]] || { echo "stopped. run: sudo nixos-rebuild switch --flake $DEST#nixos"; exit 0; }
 
 # --- 3. build ---
 say "building (first run downloads a lot)"
