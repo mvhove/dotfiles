@@ -30,6 +30,7 @@ in
     gnome-tweaks
     gnomeExtensions.tray-icons-reloaded
     gnomeExtensions.pop-shell
+    gnomeExtensions.user-themes # gold shell theme, see home/gnome.nix
 
     # productivity / media
     libreoffice

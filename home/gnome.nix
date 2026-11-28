@@ -1,6 +1,17 @@
 { lib, pkgs, ... }:
 
 let
+  # gnome shell only takes the 9 accent presets, so build a copy of the installed shell's own
+  # stylesheet with the accent swapped for the wm gold; rebuilt automatically on shell updates
+  shellGold = pkgs.runCommand "gnome-shell-theme-gold" { } ''
+    dir=$out/share/themes/Gold/gnome-shell
+    mkdir -p $dir
+    ${pkgs.glib.dev}/bin/gresource extract ${pkgs.gnome-shell}/share/gnome-shell/gnome-shell-theme.gresource \
+      /org/gnome/shell/theme/gnome-shell-dark.css \
+      | sed -e 's/-st-accent-fg-color/rgba(0, 0, 0, 0.8)/g' -e 's/-st-accent-color/#fbb86c/g' > $dir/gnome-shell.css
+    grep -q '#fbb86c' $dir/gnome-shell.css
+  '';
+
   workspaces = lib.range 0 9;
   bind = prefix: mods: lib.listToAttrs (map (n: {
     name = "${prefix}-${toString n}";
@@ -23,6 +34,7 @@ in
       enabled-extensions = [
         "pop-shell@system76.com"
         "trayIconsReloaded@selfmade.pl"
+        "user-theme@gnome-shell-extensions.gcampax.github.com" # loads the gold shell theme
       ];
       favorite-apps = [
         "firefox.desktop"
@@ -32,6 +44,8 @@ in
         "md.obsidian.Obsidian.desktop" # where stock gnome puts text editor, after files
       ];
     };
+
+    "org/gnome/shell/extensions/user-theme".name = "Gold";
 
     "org/gnome/shell/extensions/pop-shell" = {
       tile-by-default = true;
@@ -212,6 +226,8 @@ in
     name = lib.removeSuffix "/" (lib.removePrefix "/" (customPath name));
     inherit value;
   }) customKeys;
+
+  home.file.".local/share/themes/Gold".source = "${shellGold}/share/themes/Gold";
 
   # dconf values too fiddly for dconf.settings (nested variants), loaded raw and enforced every activation
   home.activation.dconfExtra = lib.hm.dag.entryAfter [ "dconfSettings" ] (let
