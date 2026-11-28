@@ -139,7 +139,7 @@ in
       bold-color-same-as-fg = true;
       bold-is-bright = false;
       cursor-colors-set = true;
-      cursor-background-color = "#ffadd4";
+      cursor-background-color = "#fbb86c"; # wm gold
       cursor-foreground-color = "#1f1f1f";
       highlight-colors-set = true;
       highlight-background-color = "#fbb86c"; # wm gold, same as selections everywhere else

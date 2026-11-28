@@ -1879,6 +1879,14 @@
       "parameter:python": "#c38bfd"
     }
   },
+  "workbench.colorCustomizations": {
+    "editorCursor.foreground": "#fbb86c",
+    "editor.selectionBackground": "#fbb86c55",
+    "editor.inactiveSelectionBackground": "#fbb86c30",
+    "editor.selectionHighlightBackground": "#fbb86c22",
+    "terminalCursor.foreground": "#fbb86c",
+    "terminal.selectionBackground": "#fbb86c55"
+  },
   "editor.fontFamily": "'Fira Mono', monospace",
   "editor.fontLigatures": false,
   "workbench.settings.applyToAllProfiles": [
