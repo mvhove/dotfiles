@@ -91,7 +91,7 @@
   # what "sans-serif"/"serif"/"monospace" mean to apps and sites (fonts are in home.nix)
   fonts.fontconfig.defaultFonts = {
     sansSerif = [ "Fira Sans" ];
-    serif = [ "Source Serif 4" ];
+    serif = [ "IBM Plex Serif" ];
     monospace = [ "Fira Mono" ];
   };
 
