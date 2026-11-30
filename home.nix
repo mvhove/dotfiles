@@ -166,11 +166,20 @@ in
     shellAliases = {
       nixconf = "$EDITOR ${flake}/configuration.nix";
       homeconf = "$EDITOR ${flake}/home.nix";
-      rebuild = "nix flake update --flake ${flake} && sudo nixos-rebuild switch --flake ${flake}";
-      fuck = "sudo $(history -p !!)";
+      # git status after: shows anything apps wrote into the repo that isn't committed
+      rebuild = "nix flake update --flake ${flake} && sudo nixos-rebuild switch --flake ${flake}; git -C ${flake} status --short";
     };
 
     initExtra = ''
+      # rerun the last command with sudo (fc -2 because -1 is this line)
+      fuck() {
+        local cmd
+        cmd=$(fc -ln -2 -2)
+        cmd="''${cmd#"''${cmd%%[![:space:]]*}"}"
+        echo "sudo $cmd"
+        eval "sudo $cmd"
+      }
+
       # Terminal context capture for coding agents
       ai-shell() {
         if [[ -n "$AI_TERMINAL_LOG" ]]; then
