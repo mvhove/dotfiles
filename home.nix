@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, hw, ... }: # hw: what machine this is (facts.nix)
 
 let
   # --- packages ---
@@ -148,6 +148,7 @@ in
     lm_sensors
     lshw
     pciutils
+    nixos-facter # hardware report (facter.json) the config reads
     openrgb-with-all-plugins
 
     # fonts
@@ -328,8 +329,8 @@ in
       night-light-schedule-automatic = false;
     };
 
-    # never blank, dim, or sleep on AC
-    "org/gnome/desktop/session".idle-delay = lib.hm.gvariant.mkUint32 0;
+    # never blank, dim, or sleep on AC (laptops keep GNOME's 5 min blank, for the battery)
+    "org/gnome/desktop/session".idle-delay = lib.hm.gvariant.mkUint32 (if hw.desktop then 0 else 300);
     "org/gnome/settings-daemon/plugins/power" = {
       idle-dim = false;
       sleep-inactive-ac-type = "nothing";
@@ -642,8 +643,9 @@ in
     if [ ! -e "$HOME/.config/${f}" ]; then
       run install -Dm644 ${./dotfiles/seed + "/${f}"} "$HOME/.config/${f}"
     fi
-  '') [
-    "monitors.xml"        # GNOME display layout
+  '') (lib.optional (lib.elem "1e6d:7768" hw.monitors)
+    "monitors.xml"        # GNOME display layout (the LG ultrawide's; other screens get GNOME's)
+  ++ [
     "GIMP/3.2/gimprc"     # GIMP prefs
     "GIMP/3.2/shortcutsrc"
     "inkscape/preferences.xml"
@@ -655,7 +657,7 @@ in
     "Pinta/palette.txt"   # custom palette
     "remmina/remmina.pref" # minus `secret=` (remmina makes a new one; it encrypts saved passwords)
     "legcord/storage/settings.json" # tray, vencord, spellcheck (customIcon/modCache dropped, they hold store paths)
-  ]);
+  ]));
 
   # --- scrivener (wine) ---
   # needs ~/.wine-scrivener restored from backup

@@ -1,7 +1,7 @@
 { pkgs, lib, ... }:
 
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [ ./hardware-configuration.nix ./hardware.nix ]; # hardware.nix: per-machine rules
 
   # --- boot ---
   boot.loader.systemd-boot = {
@@ -12,8 +12,7 @@
   };
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
-  boot.initrd.kernelModules = [ "xe" ]; # Arc B580 (Battlemage); early KMS for the LUKS prompt
-  boot.kernelParams = [ "hid_apple.fnmode=2" ];
+  boot.kernelParams = [ "hid_apple.fnmode=2" ]; # only affects apple-ID keyboards (the Varmilo), so on everywhere
   boot.supportedFilesystems = [ "ntfs" ];
 
   # --- disks ---
@@ -53,29 +52,12 @@
     # packages: prefer home-manager
   };
 
-  # --- hardware / graphics (Intel Arc B580) ---
-  # firmware for intel arc
-  hardware.enableAllFirmware = true;
-  hardware.graphics = {
-    enable = true;
-    enable32Bit = true;
-    extraPackages = with pkgs; [
-      intel-media-driver # VA-API (iHD)
-      intel-compute-runtime # OpenCL / Level Zero
-      libvdpau-va-gl
-    ];
-  };
-  # ~~enable vulkan~~ actually: hw video decode (iHD / VDPAU) + GTK4 GL renderer
-  environment.variables = {
-    LIBVA_DRIVER_NAME = "iHD";
-    VDPAU_DRIVER = "va_gl";
-    GSK_RENDERER = "gl";
-  };
+  # --- hardware ---
+  # graphics, nvidia, wifi drivers and power profile: hardware.nix, depending on the machine
 
   # --- desktop ---
   services.xserver = {
     enable = true;
-    videoDrivers = [ "modesetting" ];
     xkb.layout = "us";
   };
   services.displayManager.gdm.enable = true;
@@ -109,19 +91,6 @@
   services.languagetool.enable = true;
   # services.libretranslate.enable = true;
   services.ratbagd.enable = true;
-
-  # performance power profile on every boot (desktop, no battery). switching in the GNOME
-  # menu still works until the next boot
-  systemd.services.power-profile-performance = {
-    description = "Set power profile to performance";
-    after = [ "power-profiles-daemon.service" ];
-    requires = [ "power-profiles-daemon.service" ];
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${pkgs.power-profiles-daemon}/bin/powerprofilesctl set performance";
-    };
-  };
 
   # --- yubikey ---
   services.pcscd.enable = true; # smartcard side (gpg, piv, ykman oath)

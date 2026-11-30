@@ -6,8 +6,11 @@ My NixOS config: a flake with home-manager, on nixos-unstable, GNOME desktop. On
 
 | Path | What's in it |
 |---|---|
-| `flake.nix` | Inputs (nixpkgs unstable, home-manager) and the `nixos` system |
-| `configuration.nix` | System: boot, btrfs compression + scrub, firmware updates, Intel Arc graphics, GNOME, pipewire, Firefox + extensions and prefs, Steam, libvirt |
+| `flake.nix` | Inputs (nixpkgs unstable, home-manager, nixos-hardware) and the `nixos` system; picks a nixos-hardware module when one matches the machine's model |
+| `configuration.nix` | System: boot, btrfs compression + scrub, firmware updates, GNOME, pipewire, Firefox + extensions and prefs, Steam, libvirt |
+| `facter.json` | The main machine's hardware report from `nixos-facter`, serial numbers removed |
+| `facts.nix` | Reads `facter.json` into simple facts (laptop or desktop, which GPUs, model) that the rest of the config uses as `hw` |
+| `hardware.nix` | Rules by kind of hardware: Intel/NVIDIA graphics (PRIME offload on hybrid laptops), Wi-Fi drivers the kernel lacks, laptop vs desktop power. Facter itself handles firmware, microcode and kernel modules |
 | `hardware-configuration.nix` | This machine's disks/LUKS; `install.sh` regenerates it on a new machine |
 | `home.nix` | Everything home-manager, in sections: packages (user packages, fonts, Python env); shell (bash aliases, `ai-shell` terminal capture); gnome (keybindings, pop-shell, fonts, power, file chooser, terminal palette); apps (git, gh, VS Code, Obsidian vault settings, RStudio theme, default apps, XDG dirs, autostart, seeded configs, Scrivener launcher) |
 | `dotfiles/vscode`, `dotfiles/obsidian` | Settings symlinked live from the repo, so edits made in the app land here |
@@ -24,7 +27,7 @@ My NixOS config: a flake with home-manager, on nixos-unstable, GNOME desktop. On
    ```sh
    curl -fsSL https://raw.githubusercontent.com/mvhove/dotfiles/main/install.sh | bash
    ```
-   This clones the repo to `~/nixos`, generates `hardware-configuration.nix` for the new disks, and switches to the config.
+   This clones the repo to `~/nixos`, generates `hardware-configuration.nix` for the new disks, scans the hardware into `facter.json`, and switches to the config. On any machine other than the main one, those two files stay local (`git update-index --skip-worktree`), so the repo keeps the main machine's.
 3. Do the manual steps it prints at the end (SSH key, logins, Wi-Fi, restoring data).
 
 ## Day to day

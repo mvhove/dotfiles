@@ -59,13 +59,45 @@ if [ -n "$missing" ]; then
 fi
 mv "$hw.new" "$hw"
 
-say "hardware config changes vs. the repo:"
-nix shell nixpkgs#git -c git --no-pager diff --stat -- hardware-configuration.nix || true
+# --- 3. hardware scan: facts.nix / hardware.nix pick drivers and settings from it ---
+say "scanning hardware (nixos-facter)"
+sudo --preserve-env=NIX_CONFIG nix run nixpkgs#nixos-facter -- -o "$DEST/facter.raw.json"
+# drop serial numbers (disks, monitor, mouse...), incl. in /dev/disk/by-id paths: the repo is
+# public, and nothing in the config reads them
+nix run nixpkgs#jq -- 'walk(if type == "object" then del(.serial)
+    | (if has("unix_device_names") then .unix_device_names |= map(select(test("/by-(id|path)/") | not)) else . end)
+  else . end)' "$DEST/facter.raw.json" > "$DEST/facter.json"
+sudo rm -f "$DEST/facter.raw.json"
+
+say "what the config sees:"
+nix eval --json --impure --expr "let lib = (builtins.getFlake \"$DEST\").inputs.nixpkgs.lib; in
+  import $DEST/facts.nix { inherit lib; report = builtins.fromJSON (builtins.readFile $DEST/facter.json); }" \
+  | nix run nixpkgs#jq -- -c '{laptop, cpu, gpu: (.gpu | del(.busIds)), model}' || true
+nodrv=$(nix run nixpkgs#jq -- -r '.hardware | [.graphics_card, .network_controller, .sound, .camera, .bluetooth, .storage_controller]
+  | map(. // []) | add | .[] | select((.driver_modules // []) == [])
+  | "  \(.vendor.name // "?") \(.device.name // .model // "?")"' "$DEST/facter.json")
+if [ -n "$nodrv" ]; then
+  say "no driver found for these (add a rule in hardware.nix if they matter):"
+  printf '%s\n' "$nodrv"
+fi
+
+# the repo's facter.json + hardware-configuration.nix are the main desktop's. on any other
+# machine, keep this machine's copies local: git stops showing them, nix still builds from them
+model() { nix run nixpkgs#jq -- -r '.smbios.system | "\(.manufacturer) \(.product)"'; }
+here=$(model < facter.json)
+main=$(nix shell nixpkgs#git -c git show HEAD:facter.json 2>/dev/null | model || true)
+if [ "$here" = "$main" ]; then
+  say "this is the main machine ($here): its hardware files are changes to commit"
+  nix shell nixpkgs#git -c git --no-pager diff --stat -- hardware-configuration.nix facter.json || true
+else
+  say "not the main machine ($here vs $main): keeping its hardware files out of git"
+  nix shell nixpkgs#git -c git update-index --skip-worktree hardware-configuration.nix facter.json
+fi
 
 read -rp $'\nBuild and switch to this config now? [Y/n] ' ok </dev/tty
 [[ ! "$ok" =~ ^[Nn] ]] || { echo "stopped. run: sudo nixos-rebuild switch --flake $DEST#nixos"; exit 0; }
 
-# --- 3. build ---
+# --- 4. build ---
 say "building (first run downloads a lot; 'Git tree is dirty' just means the new hardware config isn't committed)"
 sudo --preserve-env=NIX_CONFIG nixos-rebuild switch --flake "$DEST#nixos"
 
@@ -84,5 +116,6 @@ cat <<'EOF'
     VM disk images (/var/lib/libvirt/images), Thunderbird profile
   - win11 VM: restore /var/lib/libvirt/images/win11.qcow2 (+ /var/lib/libvirt/swtpm, qemu/nvram),
     then: virsh -c qemu:///system define ~/nixos/dotfiles/libvirt/win11.xml
-  - commit the new hardware-configuration.nix if this is a new machine
+  - main machine only: commit hardware-configuration.nix + facter.json
+    (other machines keep theirs local; to undo: git update-index --no-skip-worktree <file>)
 EOF
