@@ -167,6 +167,29 @@
     '';
   };
 
+  # same gold selection/accent prefs as firefox above; "default" so still changeable in settings
+  programs.thunderbird = {
+    enable = true;
+    preferencesStatus = "default";
+    preferences = {
+      "ui.highlight" = "#fbb86c";
+      "ui.highlighttext" = "#1f1f1f";
+      "ui.accentcolor" = "#fbb86c";
+      "ui.accentcolortext" = "#1f1f1f";
+      "ui.selecteditem" = "#fbb86c";
+      "ui.selecteditemtext" = "#1f1f1f";
+      "browser.anchor_color.dark" = "#fbb86c";
+      "browser.active_color.dark" = "#fbb86c";
+    };
+  };
+
+  # chromium (installed in home.nix) builds its whole ui palette from this colour; policy, so it
+  # replaces chromium's own theme picker
+  programs.chromium = {
+    enable = true;
+    extraOpts.BrowserThemeColor = "#fbb86c";
+  };
+
   programs.gamemode.enable = true;
 
   programs.steam = {

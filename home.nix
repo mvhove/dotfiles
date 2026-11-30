@@ -85,7 +85,7 @@ in
 
   home.packages = with pkgs; [
     # internet / comms
-    thunderbird
+    # thunderbird: programs.thunderbird in configuration.nix (gold accent prefs)
     # brave
     # protonvpn-gui
     protonmail-bridge
@@ -152,8 +152,8 @@ in
     claude-code
     codex
     ripgrep
-    lazygit # review/commit/push ~/nixos; rebuild offers it when the repo is dirty
-    btop
+    # lazygit: programs.lazygit below; rebuild offers it when the repo is dirty
+    # btop: programs.btop below
     # neofetch
     fastfetch
     duckdb
@@ -705,6 +705,9 @@ in
   # --- gtk4 / libadwaita ---
   # exact wm gold accent; GNOME's accent setting only offers presets
   xdg.configFile."gtk-4.0/gtk.css".source = ./dotfiles/gtk/gtk4.css;
+  # gtk3 (libreoffice, gimp, inkscape, remmina, virt-manager, gnome-terminal's window) ignores the
+  # accent entirely, so this recolours Adwaita's own selectors
+  xdg.configFile."gtk-3.0/gtk.css".source = ./dotfiles/gtk/gtk3.css;
   # round text metrics to whole pixels (gtk 4.16+ ignores hint-font-metrics unless font-rendering is manual)
   # fira at fractional px sizes (11pt = 14.67px) garbles in gtk's gpu renderers; keep the ui font at 10/12
   xdg.configFile."gtk-4.0/settings.ini".text = ''
@@ -789,6 +792,33 @@ in
       run ln -sfn ${./dotfiles/firefox/userContent.css} "$p/chrome/userContent.css"
     done
   '';
+
+  # --- terminal tools ---
+  # selected lines are the gold at vscode's selection alpha (#fbb86c55 over #1f1f1f): full gold
+  # under the terminal's light text is unreadable, and neither tool has a selected-text colour
+  programs.lazygit = {
+    enable = true;
+    settings.gui.theme = {
+      activeBorderColor = [ "#fbb86c" "bold" ];
+      searchingActiveBorderColor = [ "#fbb86c" "bold" ];
+      selectedLineBgColor = [ "#685239" ];
+      inactiveViewSelectedLineBgColor = [ "#685239" ];
+      optionsTextColor = [ "#fbb86c" ];
+    };
+  };
+  # btop's default theme with gold instead of its red highlights; other keys fall back to default.
+  # btop can't save settings changed in its menu back to a store file, so change them here
+  programs.btop = {
+    enable = true;
+    themes.gold = ''
+      theme[hi_fg]="#fbb86c"
+      theme[selected_bg]="#685239"
+      theme[selected_fg]="#fbb86c"
+      theme[title]="#eeeeee"
+      theme[proc_misc]="#fbb86c"
+    '';
+    settings.color_theme = "gold";
+  };
 
   # --- rstudio ---
   # theme from the vscode colours; rstudio only reads it, so it can live in the store

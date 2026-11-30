@@ -1,0 +1,86 @@
+/* gtk3 accent: the wm gold, same as gtk4.css. gtk3's Adwaita ignores GNOME's accent setting and
+   bakes its blue into each rule, so the named colours below only reach apps that read them
+   (libreoffice, some electron); the rules after them recolour Adwaita's own selectors.
+   text on gold is dark, like the qt palette's HighlightedText. */
+@define-color theme_selected_bg_color #fbb86c;
+@define-color theme_selected_fg_color #1f1f1f;
+@define-color accent_bg_color #fbb86c;
+@define-color accent_color #fbb86c;
+@define-color accent_fg_color #1f1f1f;
+
+/* selections, selected rows, menu hover */
+.view:selected, .view text:selected, textview text:selected, .view text selection,
+textview text selection, iconview:selected, iconview text selection, flowbox flowboxchild:selected,
+entry selection, label selection, spinbutton selection, modelbutton.flat:selected,
+.menuitem.button.flat:selected, treeview.view:selected, row:selected, row.activatable:selected:backdrop,
+calendar:selected, .gtkstyle-fallback:selected, .content-view .tile:selected,
+treeview.view acceleditor > label, menu menuitem:hover, .menu menuitem:hover,
+.context-menu menuitem:hover {
+  background-color: #fbb86c;
+  color: #1f1f1f;
+}
+/* labels and icons inside a selected row/menu item keep Adwaita's white otherwise */
+row:selected label, treeview.view:selected, menu menuitem:hover label, menu menuitem:hover accelerator,
+.menu menuitem:hover label, .context-menu menuitem:hover label {
+  color: #1f1f1f;
+}
+
+/* focused text fields */
+entry:focus, spinbutton:focus:not(.vertical), treeview entry:focus {
+  border-color: #fbb86c;
+  box-shadow: inset 0 0 0 1px #fbb86c;
+}
+entry progress { border-color: #fbb86c; }
+
+/* checks, radios, switches */
+check:checked, radio:checked, check:indeterminate, radio:indeterminate,
+check:checked:backdrop, radio:checked:backdrop, check:indeterminate:backdrop, radio:indeterminate:backdrop {
+  background-image: image(#fbb86c);
+  border-color: #c88d4b;
+  color: #1f1f1f;
+}
+switch:checked, switch:backdrop:checked {
+  background-color: #fbb86c;
+  border-color: #c88d4b;
+  color: #1f1f1f;
+  text-shadow: none;
+}
+
+/* progress, sliders, level bars */
+progressbar progress, scale highlight, treeview.view.progressbar {
+  background-color: #fbb86c;
+  background-image: image(#fbb86c);
+  border-color: #c88d4b;
+}
+levelbar block.high, levelbar block:not(.empty) {
+  background-color: #fbb86c;
+  border-color: #fbb86c;
+}
+scrollbar slider:hover:active { background-color: #fbb86c; }
+
+/* tab and menubar indicators */
+notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -4px #fbb86c; }
+notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 4px #fbb86c; }
+notebook > header.left > tabs > tab:checked { box-shadow: inset -4px 0 #fbb86c; }
+notebook > header.right > tabs > tab:checked { box-shadow: inset 4px 0 #fbb86c; }
+menubar > menuitem:hover, .menubar > menuitem:hover {
+  box-shadow: inset 0 -3px #fbb86c;
+  color: #fbb86c;
+}
+
+/* links */
+*:link, button:link, button:link > label, button:visited, button:visited > label { color: #fbb86c; }
+*:link:visited, button:visited > label:visited { color: #cf904b; }
+
+/* default ("suggested") buttons */
+button.suggested-action, button.suggested-action:hover, button.suggested-action:active,
+button.suggested-action:checked, button.suggested-action:backdrop {
+  background-image: image(#fbb86c);
+  border-color: #c88d4b;
+  color: #1f1f1f;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+button.suggested-action:hover { background-image: image(#fcc58a); }
+button.suggested-action:active, button.suggested-action:checked { background-image: image(#e9a55a); }
+button.suggested-action.flat { background-image: none; color: #fbb86c; }
