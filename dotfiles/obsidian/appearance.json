@@ -3,5 +3,8 @@
   "showRibbon": true,
   "interfaceFontFamily": "Fira Sans",
   "textFontFamily": "IBM Plex Serif",
-  "monospaceFontFamily": "IBM Plex Mono"
+  "monospaceFontFamily": "IBM Plex Mono",
+  "enabledCssSnippets": [
+    "system-font"
+  ]
 }

@@ -2,7 +2,6 @@ Windows Registry Editor Version 5.00
 
 [HKEY_CURRENT_USER\Software\LiteratureAndLatte\ScrivenerQt6\Options\Appearance]
 "alternateOutlinerRowColor"="false"
-"binderFont3"="Segoe UI,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 "BoldBinderDocumentGroups"="false"
 "BoldBinderFolders"="false"
 "centerEditorInFixedWidthMode"="true"
@@ -27,15 +26,12 @@ Windows Registry Editor Version 5.00
 "MainFormatbarIconHeightPx"=dword:00000012
 "MainToolbarHeightPx"=dword:00000024
 "MainToolbarIconHeightPx"=dword:00000014
-"outlinerFont3"="Segoe UI,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 "OutlinerRemoveBoldFromTitlesWithoutSynopsisWhenSynopsesAreVisible"="true"
 "OutlinerRowSpacingTitlesOnlyPts"=dword:00000006
 "OutlinerRowSpacingWithSynopsesPts"=dword:0000000a
 "OutlinerShowHorGridLines"="true"
 "OutlinerShowHorGridLinesOnlyInFixedRowHeights"="true"
 "OutlinerShowVerGridLines"="false"
-"outlinerSynopsesFont3"="Segoe UI,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
-"outlinerTitlesFont3"="Segoe UI,11,-1,5,600,0,0,0,0,0,0,0,0,0,0,1"
 "OutlinerUseBoldForDocGroupTitles"="false"
 "OutlinerUseBoldForFolderTitles"="true"
 "OutlinerUseOtherFontForTitlesWhenSynopsesAreHidden"="true"
@@ -45,7 +41,6 @@ Windows Registry Editor Version 5.00
 "projectNotesZoomPercent"=dword:00000064
 "reloadLastSelectedZoom"="true"
 "scratchPadFont3"="Fira Sans,12,-1,5,350,0,0,0,0,0,0,0,0,0,0,1"
-"scrivenerGuiFont3"="Segoe UI,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 "ScriveningsCenterTitles"="true"
 "ScriveningsDoNotShowSeparatorsAboveTitles"="true"
 "ScriveningsMinimumFontSize"=dword:0000000e

@@ -1,0 +1,11 @@
+/* interface text in fira's Book face (350), like GNOME's "Fira Sans Semi-Light";
+   note text keeps its own weight (--font-weight) */
+body {
+  --font-normal: 350;
+  --font-weight: 400;
+  font-weight: 350;
+}
+.markdown-source-view,
+.markdown-rendered {
+  font-weight: var(--font-weight);
+}

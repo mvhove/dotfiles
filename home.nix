@@ -417,13 +417,13 @@ in
       accent-color = "yellow"; # closest preset to the wm gold #fbb86c; apps get the exact gold via dotfiles/gtk/gtk4.css
       clock-format = "12h";
       clock-show-weekday = true;
-      font-name = "Fira Sans Semi-Light 10"; # pango's semi-light (350) is fira's Book face; "Book" would pick Regular
+      font-name = "Fira Sans Semi-Light 12"; # pango's semi-light (350) is fira's Book face; "Book" would pick Regular
       document-font-name = "IBM Plex Serif 12"; # ~~trial,~~ was Roboto 11
-      monospace-font-name = "IBM Plex Mono 11";
+      monospace-font-name = "IBM Plex Mono 12";
     };
 
     "org/gnome/desktop/wm/preferences" = {
-      titlebar-font = "Fira Sans SemiBold 10";
+      titlebar-font = "Fira Sans SemiBold 12";
       titlebar-uses-system-font = false;
     };
 
@@ -649,6 +649,10 @@ in
   home.file = lib.genAttrs
     (map (f: "Documents/Obsidian Vault/.obsidian/${f}.json") [ "appearance" "app" "core-plugins" "graph" ])
     (target: { source = live "obsidian/${baseNameOf target}"; })
+  # interface weight to match GNOME's font (enabled in appearance.json)
+  // {
+    "Documents/Obsidian Vault/.obsidian/snippets/system-font.css".source = live "obsidian/snippets/system-font.css";
+  }
   # --- compose ---
   # compose (right alt): defaults cover — – … − « » “ ” ‘ ’ and french letters
   # e.g. --- —, --. –, .. …, -_ −, << «, <" “, 'e é, `e è, ^e ê, ,c ç, oe œ
@@ -709,6 +713,71 @@ in
     gtk-hint-font-metrics=1
   '';
 
+  # --- qt ---
+  # qt apps (qgis, vlc, openrgb, prismlauncher) don't read GNOME's settings. qt5ct/qt6ct hand them
+  # the same fonts, a libadwaita-dark palette with the wm gold, and GNOME's file chooser (portal).
+  # qgis's own font option is "Qt default", so it follows this too
+  qt = let
+    # qt palette roles, in order. qt6 adds Accent at the end; qt5ct rejects a file with 22
+    palette = disabled: [
+      (if disabled then "#ff7d7d80" else "#ffffffff") # WindowText
+      "#ff39393d" # Button
+      "#ff4a4a4f" # Light
+      "#ff424246" # Midlight
+      "#ff18181b" # Dark
+      "#ff2e2e32" # Mid
+      (if disabled then "#ff7d7d80" else "#ffffffff") # Text
+      "#ffffffff" # BrightText
+      (if disabled then "#ff7d7d80" else "#ffffffff") # ButtonText
+      "#ff1d1d20" # Base (views, like libadwaita's view bg)
+      "#ff222226" # Window
+      "#ff000000" # Shadow
+      (if disabled then "#ff4a4a4f" else "#fffbb86c") # Highlight: wm gold
+      (if disabled then "#ff7d7d80" else "#ff1f1f1f") # HighlightedText
+      "#fffbb86c" # Link
+      "#ffcf904b" # LinkVisited
+      "#ff26262a" # AlternateBase
+      "#ffffffff" # NoRole
+      "#ff2e2e32" # ToolTipBase
+      "#ffffffff" # ToolTipText
+      "#80ffffff" # PlaceholderText
+    ];
+    scheme = name: extra: pkgs.writeText "gold-${name}.conf" (let
+      row = disabled: lib.concatStringsSep ", " (palette disabled ++ extra disabled);
+    in ''
+      [ColorScheme]
+      active_colors=${row false}
+      disabled_colors=${row true}
+      inactive_colors=${row false}
+    '');
+    appearance = colors: {
+      style = "Fusion";
+      custom_palette = true;
+      color_scheme_path = "${colors}";
+      icon_theme = "Adwaita";
+      standard_dialogs = "xdgdesktopportal";
+    };
+  in {
+    enable = true;
+    platformTheme.name = "qtct";
+    # font strings are QFont::toString(); qt6's has 16 fields with css-style weights (350 = fira Book)
+    qt6ctSettings = {
+      Appearance = appearance (scheme "qt6" (d: [ (if d then "#ff4a4a4f" else "#fffbb86c") ]));
+      Fonts = {
+        general = ''"Fira Sans,12,-1,5,350,0,0,0,0,0,0,0,0,0,0,1"'';
+        fixed = ''"IBM Plex Mono,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"'';
+      };
+    };
+    # qt5 (vlc) only knows light/regular weights, no Book in between, so regular
+    qt5ctSettings = {
+      Appearance = appearance (scheme "qt5" (_: [ ]));
+      Fonts = {
+        general = ''"Fira Sans,12,-1,5,50,0,0,0,0,0"'';
+        fixed = ''"IBM Plex Mono,12,-1,5,50,0,0,0,0,0"'';
+      };
+    };
+  };
+
   # --- firefox ---
   # nova accent fix (see dotfiles/firefox); profile dirs are random, so link into whichever exist.
   # a brand new profile picks it up on the next rebuild
@@ -761,12 +830,18 @@ in
     optionsReg = pkgs.runCommand "scrivener-options.reg" { nativeBuildInputs = [ pkgs.glibc.bin ]; } ''
       { printf '\xff\xfe'; iconv -f UTF-8 -t UTF-16LE ${./dotfiles/seed/scrivener/options.reg}; } > $out
     '';
+    uiReg = ./dotfiles/scrivener/ui.reg;
     launch = pkgs.writeShellScript "scrivener" ''
       export WINEPREFIX=${prefix}
       # stop wine writing its own scrivener/uninstall menu entries next to this one
       export WINEDLLOVERRIDES="winemenubuilder.exe=d"
       if ! grep -q 'ScrivenerQt6\\\\Options\\\\Appearance\]' "$WINEPREFIX/user.reg" 2>/dev/null; then
         wine regedit /S ${optionsReg}
+      fi
+      # ui fonts (fira, like GNOME) + wine's dialog font; re-imported whenever ui.reg changes,
+      # so a font changed inside scrivener sticks until the next edit of the repo file
+      if [ "$(cat "$WINEPREFIX/.ui-reg" 2>/dev/null)" != ${uiReg} ]; then
+        wine regedit /S ${uiReg} && echo ${uiReg} > "$WINEPREFIX/.ui-reg"
       fi
       # scrivener only ships en-us; give it french from the same dicollecte dictionary as everything else.
       # pick it per project under Options > Corrections (the default stays en-us in options.reg)

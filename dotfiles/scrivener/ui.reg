@@ -1,0 +1,15 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\LiteratureAndLatte\ScrivenerQt6\Options\Appearance]
+"scrivenerGuiFont3"="Fira Sans,12,-1,5,350,0,0,0,0,0,0,0,0,0,0,1"
+"binderFont3"="Fira Sans,12,-1,5,350,0,0,0,0,0,0,0,0,0,0,1"
+"outlinerFont3"="Fira Sans,12,-1,5,350,0,0,0,0,0,0,0,0,0,0,1"
+"outlinerSynopsesFont3"="Fira Sans,12,-1,5,350,0,0,0,0,0,0,0,0,0,0,1"
+"outlinerTitlesFont3"="Fira Sans,12,-1,5,600,0,0,0,0,0,0,0,0,0,0,1"
+
+[HKEY_CURRENT_USER\Software\Wine\Fonts\Replacements]
+"Segoe UI"="Fira Sans"
+
+[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes]
+"MS Shell Dlg"="Fira Sans"
+"MS Shell Dlg 2"="Fira Sans"

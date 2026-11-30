@@ -20,5 +20,11 @@
 
     --mention-foreground: #fbb86c;
     --mention-background: rgba(251, 184, 108, 0.15);
+
+    /* system fonts instead of gg sans */
+    --font-primary: "Fira Sans", sans-serif;
+    --font-display: "Fira Sans", sans-serif;
+    --font-headline: "Fira Sans", sans-serif;
+    --font-code: "IBM Plex Mono", monospace;
 }
 

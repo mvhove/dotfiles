@@ -1889,6 +1889,8 @@
   },
   "editor.fontFamily": "'IBM Plex Mono', monospace",
   "editor.fontLigatures": false,
+  "editor.fontSize": 16,
+  "terminal.integrated.fontSize": 16,
   "workbench.settings.applyToAllProfiles": [
     "editor.fontFamily"
   ]
