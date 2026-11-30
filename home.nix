@@ -416,13 +416,13 @@ in
       accent-color = "yellow"; # closest preset to the wm gold #fbb86c; apps get the exact gold via dotfiles/gtk/gtk4.css
       clock-format = "12h";
       clock-show-weekday = true;
-      font-name = "Fira Sans Semi-Light 11"; # pango's semi-light (350) is fira's Book face; "Book" would pick Regular
+      font-name = "Fira Sans Semi-Light 10"; # pango's semi-light (350) is fira's Book face; "Book" would pick Regular
       document-font-name = "IBM Plex Serif 12"; # ~~trial,~~ was Roboto 11
       monospace-font-name = "IBM Plex Mono 11";
     };
 
     "org/gnome/desktop/wm/preferences" = {
-      titlebar-font = "Fira Sans SemiBold 11";
+      titlebar-font = "Fira Sans SemiBold 10";
       titlebar-uses-system-font = false;
     };
 
@@ -700,6 +700,13 @@ in
   # --- gtk4 / libadwaita ---
   # exact wm gold accent; GNOME's accent setting only offers presets
   xdg.configFile."gtk-4.0/gtk.css".source = ./dotfiles/gtk/gtk4.css;
+  # round text metrics to whole pixels (gtk 4.16+ ignores hint-font-metrics unless font-rendering is manual)
+  # fira at fractional px sizes (11pt = 14.67px) garbles in gtk's gpu renderers; keep the ui font at 10/12
+  xdg.configFile."gtk-4.0/settings.ini".text = ''
+    [Settings]
+    gtk-font-rendering=manual
+    gtk-hint-font-metrics=1
+  '';
 
   # --- firefox ---
   # nova accent fix (see dotfiles/firefox); profile dirs are random, so link into whichever exist.
