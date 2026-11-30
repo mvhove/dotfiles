@@ -30,6 +30,11 @@ let
       /org/gnome/shell/theme/gnome-shell-dark.css \
       | sed -e 's/-st-accent-fg-color/rgba(0, 0, 0, 0.8)/g' -e 's/-st-accent-color/#fbb86c/g' > $dir/gnome-shell.css
     grep -q '#fbb86c' $dir/gnome-shell.css
+    # top bar in semibold like the window titles, not the stylesheet's bold
+    cat >> $dir/gnome-shell.css <<'EOF'
+    #panel, #panel .panel-button, #panel .panel-button.clock-display,
+    #panel .panel-button.screen-recording-indicator, #panel .panel-button.screen-sharing-indicator { font-weight: 600; }
+    EOF
   '';
 
   workspaces = lib.range 1 9; # gnome has no workspace 0
@@ -411,13 +416,13 @@ in
       accent-color = "yellow"; # closest preset to the wm gold #fbb86c; apps get the exact gold via dotfiles/gtk/gtk4.css
       clock-format = "12h";
       clock-show-weekday = true;
-      font-name = "Fira Sans Semi-Light 10"; # pango's semi-light (350) is fira's Book face; "Book" would pick Regular
-      document-font-name = "IBM Plex Serif 11"; # trial, was Roboto 11
+      font-name = "Fira Sans Semi-Light 11"; # pango's semi-light (350) is fira's Book face; "Book" would pick Regular
+      document-font-name = "IBM Plex Serif 12"; # ~~trial,~~ was Roboto 11
       monospace-font-name = "IBM Plex Mono 11";
     };
 
     "org/gnome/desktop/wm/preferences" = {
-      titlebar-font = "Fira Sans SemiBold 10";
+      titlebar-font = "Fira Sans SemiBold 11";
       titlebar-uses-system-font = false;
     };
 
