@@ -6,6 +6,20 @@ let
   nerdFonts = lib.filter lib.isDerivation
     (lib.attrValues (removeAttrs pkgs.nerd-fonts [ "m+" ]));
 
+  # r packages, shared by rstudio and command-line R/Rscript
+  rPkgs = with pkgs.rPackages; [
+    # big files: voter files, BOE exports
+    data_table arrow janitor readxl # no duckdb: never in the binary cache, recompiles every few days (cli + python have it)
+    # census + geography
+    tidyverse tidycensus tigris sf ipumsr zipcodeR
+    # maps + charts
+    tmap leaflet mapgl ggiraph patchwork gt
+    # models, polls, weighting
+    glmnet rstanarm brms lme4 marginaleffects survey srvyr
+    # redistricting simulation, fuzzy matching, surname/geo race estimates
+    redist fuzzyjoin wru
+  ];
+
   # --- gnome ---
   # gnome shell only takes the 9 accent presets, so build a copy of the installed shell's own
   # stylesheet with the accent swapped for the wm gold; rebuilt automatically on shell updates
@@ -131,7 +145,8 @@ in
     ocrmypdf
     tesseract
     popsicle
-    rstudioWrapper # fixed (2026-11-29) ~~quarto asserts pandoc < 3.8, nixpkgs has 3.11 (2026-11-24)~~
+    (rstudioWrapper.override { packages = rPkgs; }) # fixed (2026-11-29) ~~quarto asserts pandoc < 3.8, nixpkgs has 3.11 (2026-11-24)~~
+    (rWrapper.override { packages = rPkgs; })
     (python3.withPackages (ps: with ps; [
       pandas
       numpy
@@ -146,6 +161,22 @@ in
       geopy
       pdf2image
       pytesseract
+      # data analysis: big files, geo, record linkage, charts, bayes, notebooks
+      # polars # segfaults python when numpy/pandas/pyarrow load after it (nixpkgs #326230, 2026-11-29)
+      pyarrow
+      duckdb
+      geopandas
+      pyogrio
+      rapidfuzz
+      recordlinkage
+      altair
+      plotly
+      pymc
+      arviz
+      openpyxl
+      pandera
+      jupyterlab
+      marimo
     ]))
 
     # hardware diagnostics
@@ -681,6 +712,10 @@ in
   # needs ~/.wine-scrivener restored from backup
   # app options (fonts, colours, composition mode, export) are in dotfiles/seed/scrivener/options.reg,
   # imported on launch if the prefix doesn't have them yet. kept as utf-8; regedit needs utf-16 for the curly quotes
+  # wine's installer made a second "Scrivener" and an "Uninstall Scrivener"; both bypass the launcher below
+  home.activation.scrivenerWineMenus = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run rm -rf "$HOME/.local/share/applications/wine/Programs/Scrivener 3"
+  '';
   xdg.desktopEntries.scrivener = let
     prefix = "${config.home.homeDirectory}/.wine-scrivener";
     optionsReg = pkgs.runCommand "scrivener-options.reg" { nativeBuildInputs = [ pkgs.glibc.bin ]; } ''
@@ -688,6 +723,8 @@ in
     '';
     launch = pkgs.writeShellScript "scrivener" ''
       export WINEPREFIX=${prefix}
+      # stop wine writing its own scrivener/uninstall menu entries next to this one
+      export WINEDLLOVERRIDES="winemenubuilder.exe=d"
       if ! grep -q 'ScrivenerQt6\\\\Options\\\\Appearance\]' "$WINEPREFIX/user.reg" 2>/dev/null; then
         wine regedit /S ${optionsReg}
       fi
@@ -708,9 +745,3 @@ in
     categories = [ "Office" ];
   };
 }
-  # wine's installer made a second "Scrivener" and an "Uninstall Scrivener"; both bypass the launcher below
-  home.activation.scrivenerWineMenus = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run rm -rf "$HOME/.local/share/applications/wine/Programs/Scrivener 3"
-  '';
-      # stop wine writing its own scrivener/uninstall menu entries next to this one
-      export WINEDLLOVERRIDES="winemenubuilder.exe=d"
