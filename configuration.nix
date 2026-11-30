@@ -125,6 +125,10 @@
       "dom.security.https_only_mode" = true;
       "signon.rememberSignons" = false;
       "signon.autofillForms" = false;
+      "browser.formfill.enable" = false; # no form history
+      # no preloading of links / pages it guesses you'll open
+      "network.prefetch-next" = false;
+      "network.http.speculative-parallel-limit" = 0;
       # no clutter
       "browser.newtabpage.activity-stream.showSponsored" = false;
       "browser.newtabpage.activity-stream.showSponsoredTopSites" = false;
@@ -132,10 +136,13 @@
       "browser.newtabpage.activity-stream.section.highlights.includePocket" = false;
       "browser.urlbar.suggest.searches" = false;
       "browser.urlbar.suggest.engines" = false;
+      "browser.urlbar.showSearchSuggestionsFirst" = false; # history before search suggestions
       "media.autoplay.default" = 2; # what it was set to here; 1 = block audible, 5 = block all
       # toolbar / ui
       "browser.toolbars.bookmarks.visibility" = "always";
       "browser.download.autohideButton" = false;
+      "browser.bookmarks.defaultLocation" = "toolbar_____"; # new bookmarks go on the toolbar
+      "pdfjs.enableAltText" = false;
       "general.autoScroll" = true;
       # sites in english, then canadian french (there's no fr-CA language pack, so the ui stays fr/en)
       "intl.accept_languages" = "en-US, en, fr-CA, fr";
@@ -154,6 +161,10 @@
       # loads dotfiles/firefox/user{Chrome,Content}.css
       "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
     };
+    # prefs policies won't take (not on firefox's allowed list); defaultPref = still changeable
+    autoConfig = ''
+      defaultPref("findbar.highlightAll", true);
+    '';
   };
 
   programs.gamemode.enable = true;
@@ -163,8 +174,15 @@
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
     extraPackages = with pkgs; [ libkrb5 keyutils gamescope ];
-    extraCompatPackages = with pkgs; [ steamtinkerlaunch proton-ge-bin ];
+    extraCompatPackages = with pkgs; [
+      steamtinkerlaunch
+      proton-ge-bin # shows up as "GE-Proton": latest GE, updates with flake.lock
+    ];
   };
+  # compatibility tool per game (steam keeps these in config.vdf; set under Properties > Compatibility):
+  #   GTA IV (12210), Silent Hunter III (15210), The Political Process (1184770): GE-Proton
+  #   Silent Hunter 5 (48110), Cities: Skylines II (949230): Proton Experimental
+  #   everything else (Settings > Compatibility): Proton Hotfix
   # launch options (steam keeps these in localconfig.vdf and rewrites it, so re-enter by hand):
   #   GTA IV (12210):                  WINEDLLOVERRIDES="dinput8=n,b" %command% -norestrictions -nomemrestrict
   #   Silent Hunter WotP U-Boat (15240): PROTON_FORCE_LARGE_ADDRESS_AWARE=1 PROTON_LOG=1  %command%

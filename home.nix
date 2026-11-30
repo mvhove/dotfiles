@@ -275,6 +275,8 @@ in
         "user-theme@gnome-shell-extensions.gcampax.github.com" # loads the gold shell theme
         "accent-hold@griffit.gmail.com"
       ];
+      # anything not listed above stays off anyway; this just clears names of removed ones
+      disabled-extensions = lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
       favorite-apps = [
         "firefox.desktop"
         "legcord.desktop"
@@ -290,6 +292,7 @@ in
     "org/gnome/shell/extensions/accent-hold" = {
       press-and-hold = false; # held letters just repeat; the picker is <Super>e only
       pick-on-release = true; # letting go of the held letter types the highlighted accent
+      show-indicator = false;
       accents = builtins.toJSON {
         a = [ "à" "â" "æ" "ä" "á" "ã" "å" ];  A = [ "À" "Â" "Æ" "Ä" "Á" "Ã" "Å" ];
         e = [ "é" "è" "ê" "ë" "ē" ];          E = [ "É" "È" "Ê" "Ë" "Ē" ];
