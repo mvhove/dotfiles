@@ -708,3 +708,9 @@ in
     categories = [ "Office" ];
   };
 }
+  # wine's installer made a second "Scrivener" and an "Uninstall Scrivener"; both bypass the launcher below
+  home.activation.scrivenerWineMenus = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run rm -rf "$HOME/.local/share/applications/wine/Programs/Scrivener 3"
+  '';
+      # stop wine writing its own scrivener/uninstall menu entries next to this one
+      export WINEDLLOVERRIDES="winemenubuilder.exe=d"
