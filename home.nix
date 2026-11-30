@@ -92,6 +92,10 @@ in
 
     # productivity / media
     libreoffice
+    # spellcheck dictionaries for libreoffice and gnome apps (they search share/hunspell in every nix profile)
+    hunspell
+    hunspellDicts.en_US
+    hunspellDicts.fr-moderne # dicollecte, covers canadian spellings too; no separate fr-CA dict exists
     obsidian
     anki-bin
     gimp
@@ -567,6 +571,17 @@ in
   # --- obsidian ---
   # vault settings live in the repo (same trick as vscode); the notes themselves come from backup.
   # workspace.json (open tabs, pane layout) is left out on purpose, it churns constantly
+
+  # spellcheck languages are app-wide, in electron's Preferences (not the vault, not synced).
+  # obsidian rewrites that file, so merge the one key in rather than owning it
+  home.activation.obsidianSpellcheck = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    f="$HOME/.config/obsidian/Preferences"
+    run mkdir -p "$(dirname "$f")"
+    [ -s "$f" ] || echo '{}' > "$f"
+    tmp=$(mktemp)
+    ${pkgs.jq}/bin/jq -c '.spellcheck.dictionaries = ["fr", "en"]' "$f" > "$tmp" && run mv "$tmp" "$f" || rm -f "$tmp"
+  '';
+
   home.file = lib.genAttrs
     (map (f: "Documents/Obsidian Vault/.obsidian/${f}.json") [ "appearance" "app" "core-plugins" "graph" ])
     (target: { source = live "obsidian/${baseNameOf target}"; })
@@ -675,6 +690,14 @@ in
       export WINEPREFIX=${prefix}
       if ! grep -q 'ScrivenerQt6\\\\Options\\\\Appearance\]' "$WINEPREFIX/user.reg" 2>/dev/null; then
         wine regedit /S ${optionsReg}
+      fi
+      # scrivener only ships en-us; give it french from the same dicollecte dictionary as everything else.
+      # pick it per project under Options > Corrections (the default stays en-us in options.reg)
+      d="$WINEPREFIX/drive_c/Program Files/Scrivener3/hunspell/dict/French-fr-ca"
+      if [ -d "$(dirname "$d")" ]; then
+        mkdir -p "$d"
+        ln -sf ${pkgs.hunspellDicts.fr-moderne}/share/hunspell/fr-moderne.aff "$d/fr-CA.aff"
+        ln -sf ${pkgs.hunspellDicts.fr-moderne}/share/hunspell/fr-moderne.dic "$d/fr-CA.dic"
       fi
       exec wine "$WINEPREFIX/drive_c/Program Files/Scrivener3/Scrivener.exe"
     '';
