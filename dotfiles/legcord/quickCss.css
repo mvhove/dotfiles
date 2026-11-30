@@ -1,0 +1,24 @@
+::selection {
+    background-color: #fbb86c !important;
+    color: #171421 !important;
+}
+
+:root,
+.theme-dark {
+    --brand-500: #fbb86c;
+    --brand-560: #e5a45b;
+    --brand-600: #cf904b;
+    --brand-500-hsl: 32, 95%, 70%;
+
+    --text-brand: #fbb86c;
+    --focus-primary: #fbb86c;
+
+    --control-primary-background-default: #fbb86c;
+    --control-primary-background-hover: #e5a45b;
+    --control-primary-background-active: #cf904b;
+    --control-primary-text-default: #171421;
+
+    --mention-foreground: #fbb86c;
+    --mention-background: rgba(251, 184, 108, 0.15);
+}
+

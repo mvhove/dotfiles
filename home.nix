@@ -546,6 +546,10 @@ in
   # settings.json lives in the repo; edits made in VS Code land there directly
   xdg.configFile."Code/User/settings.json".source = live "vscode/settings.json";
 
+  # --- legcord ---
+  # quick css (gold accent) lives in the repo; edits from legcord's css editor land there directly
+  xdg.configFile."legcord/quickCss.css".source = live "legcord/quickCss.css";
+
   # --- obsidian ---
   # vault settings live in the repo (same trick as vscode); the notes themselves come from backup.
   # workspace.json (open tabs, pane layout) is left out on purpose, it churns constantly
