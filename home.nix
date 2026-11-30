@@ -134,6 +134,7 @@ in
     claude-code
     codex
     ripgrep
+    lazygit # review/commit/push ~/nixos; rebuild offers it when the repo is dirty
     btop
     # neofetch
     fastfetch
@@ -202,11 +203,24 @@ in
     shellAliases = {
       nixconf = "$EDITOR ${flake}/configuration.nix";
       homeconf = "$EDITOR ${flake}/home.nix";
-      # git status after: shows anything apps wrote into the repo that isn't committed
-      rebuild = "nix flake update --flake ${flake} && sudo nixos-rebuild switch --flake ${flake}; git -C ${flake} status --short";
+      # rebuild is a function in initExtra below (it asks before opening lazygit)
     };
 
     initExtra = ''
+      # git status after: shows anything apps wrote into the repo that isn't committed.
+      # only after a successful switch, offer lazygit to review + commit + push (never commits on its own)
+      rebuild() {
+        local ok=0
+        nix flake update --flake ${flake} && sudo nixos-rebuild switch --flake ${flake} || ok=1
+        git -C ${flake} status --short
+        if [ "$ok" -eq 0 ] && [ -n "$(git -C ${flake} status --porcelain)" ]; then
+          local a
+          read -rp "uncommitted changes in ~/nixos, open lazygit? [Y/n] " a
+          [[ $a == [nN]* ]] || lazygit -p ${flake}
+        fi
+        return "$ok"
+      }
+
       # rerun the last command with sudo (fc -2 because -1 is this line)
       fuck() {
         local cmd
