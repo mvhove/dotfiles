@@ -336,6 +336,7 @@ in
   # - ~~firefox~~ (extensions now in configuration.nix), legcord settings
   dconf.settings = {
     "org/gnome/shell" = {
+      always-show-log-out = true; # gnome hides it on single-user machines
       disable-user-extensions = false;
       enabled-extensions = [
         "pop-shell@system76.com"
