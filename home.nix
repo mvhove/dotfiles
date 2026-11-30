@@ -322,6 +322,7 @@ in
       edge-tiling = false; # pop-shell does tiling
     };
     "org/gnome/desktop/peripherals/mouse".accel-profile = "flat";
+    "org/gnome/desktop/peripherals/keyboard".numlock-state = true;
     "org/gnome/settings-daemon/plugins/color" = {
       night-light-enabled = false;
       night-light-schedule-automatic = false;
@@ -528,7 +529,7 @@ in
   programs.git = {
     enable = true;
     settings.user = {
-      name = "Maeve Andersen";
+      name = "Maeve Buckley Andersen";
       email = "mv@ndr.sn";
     };
   };
@@ -658,11 +659,23 @@ in
 
   # --- scrivener (wine) ---
   # needs ~/.wine-scrivener restored from backup
+  # app options (fonts, colours, composition mode, export) are in dotfiles/seed/scrivener/options.reg,
+  # imported on launch if the prefix doesn't have them yet. kept as utf-8; regedit needs utf-16 for the curly quotes
   xdg.desktopEntries.scrivener = let
     prefix = "${config.home.homeDirectory}/.wine-scrivener";
+    optionsReg = pkgs.runCommand "scrivener-options.reg" { nativeBuildInputs = [ pkgs.glibc.bin ]; } ''
+      { printf '\xff\xfe'; iconv -f UTF-8 -t UTF-16LE ${./dotfiles/seed/scrivener/options.reg}; } > $out
+    '';
+    launch = pkgs.writeShellScript "scrivener" ''
+      export WINEPREFIX=${prefix}
+      if ! grep -q 'ScrivenerQt6\\\\Options\\\\Appearance\]' "$WINEPREFIX/user.reg" 2>/dev/null; then
+        wine regedit /S ${optionsReg}
+      fi
+      exec wine "$WINEPREFIX/drive_c/Program Files/Scrivener3/Scrivener.exe"
+    '';
   in {
     name = "Scrivener 3";
-    exec = ''env WINEPREFIX=${prefix} wine "${prefix}/drive_c/Program Files/Scrivener3/Scrivener.exe"'';
+    exec = "${launch}";
     icon = "${prefix}/drive_c/Program Files/Scrivener3/resources/icon.ico";
     categories = [ "Office" ];
   };

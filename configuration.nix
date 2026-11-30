@@ -196,6 +196,12 @@
     extraPackages = with pkgs; [ libkrb5 keyutils gamescope ];
     extraCompatPackages = with pkgs; [ steamtinkerlaunch proton-ge-bin ];
   };
+  # launch options (steam keeps these in localconfig.vdf and rewrites it, so re-enter by hand):
+  #   GTA IV (12210):                  WINEDLLOVERRIDES="dinput8=n,b" %command% -norestrictions -nomemrestrict
+  #   Silent Hunter WotP U-Boat (15240): PROTON_FORCE_LARGE_ADDRESS_AWARE=1 PROTON_LOG=1  %command%
+  #   Silent Hunter 5 (48110):         PROTON_FORCE_LARGE_ADDRESS_AWARE=1 %command%
+  #   Cities: Skylines II (949230):    -developerMode
+  #   Hard Time III (3009850):         WINEDLLOVERRIDES="winhttp.dll=n,b" %command%
 
   # virtualization
   virtualisation.libvirtd = {
