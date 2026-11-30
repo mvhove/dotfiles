@@ -1887,7 +1887,7 @@
     "terminalCursor.foreground": "#fbb86c",
     "terminal.selectionBackground": "#fbb86c55"
   },
-  "editor.fontFamily": "'Fira Mono', monospace",
+  "editor.fontFamily": "'IBM Plex Mono', monospace",
   "editor.fontLigatures": false,
   "workbench.settings.applyToAllProfiles": [
     "editor.fontFamily"

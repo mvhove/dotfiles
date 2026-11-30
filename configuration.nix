@@ -74,7 +74,7 @@
   fonts.fontconfig.defaultFonts = {
     sansSerif = [ "Fira Sans" ];
     serif = [ "IBM Plex Serif" ];
-    monospace = [ "Fira Mono" ];
+    monospace = [ "IBM Plex Mono" ];
   };
 
   services.pulseaudio.enable = false;

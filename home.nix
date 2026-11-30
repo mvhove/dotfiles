@@ -413,7 +413,7 @@ in
       clock-show-weekday = true;
       font-name = "Fira Sans Semi-Light 10"; # pango's semi-light (350) is fira's Book face; "Book" would pick Regular
       document-font-name = "IBM Plex Serif 11"; # trial, was Roboto 11
-      monospace-font-name = "Fira Mono 11";
+      monospace-font-name = "IBM Plex Mono 11";
     };
 
     "org/gnome/desktop/wm/preferences" = {
@@ -492,7 +492,7 @@ in
     # palette pulled from the vscode token colors (dotfiles/vscode/settings.json)
     "org/gnome/terminal/legacy/profiles:/:b1dcc9dd-5262-4d8d-a863-c897e6d979b9" = {
       use-system-font = false;
-      font = "Fira Mono 12";
+      font = "IBM Plex Mono 12";
       use-theme-colors = false;
       foreground-color = "#d4d4d4"; # vscode text
       background-color = "#1f1f1f"; # vscode editor background
