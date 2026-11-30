@@ -108,6 +108,7 @@ in
     gnomeExtensions.pop-shell
     gnomeExtensions.user-themes # gold shell theme, see the gnome section
     gnomeExtensions.accent-hold # hold a letter for accents; trialling against compose
+    gnomeExtensions.panel-date-format # top bar clock as day month (gnome only offers its locale's order)
 
     # productivity / media
     libreoffice
@@ -342,6 +343,7 @@ in
         "pop-shell@system76.com"
         "user-theme@gnome-shell-extensions.gcampax.github.com" # loads the gold shell theme
         "accent-hold@griffit.gmail.com"
+        "panel-date-format@keiii.github.com"
       ];
       # anything not listed above stays off anyway; this just clears names of removed ones
       disabled-extensions = lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
@@ -355,6 +357,9 @@ in
     };
 
     "org/gnome/shell/extensions/user-theme".name = "Gold";
+
+    # gnome's own 12h format with day and month swapped; ∶ is the ratio sign gnome uses for the colon
+    "org/gnome/shell/extensions/panel-date-format".format = "%a %-d %b  %-l∶%M %p";
 
     # french-first order; a custom table replaces the built-in one, capitals included
     "org/gnome/shell/extensions/accent-hold" = {
