@@ -110,7 +110,20 @@ in
     hunspell
     hunspellDicts.en_US
     hunspellDicts.fr-moderne # dicollecte, covers canadian spellings too; no separate fr-CA dict exists
-    obsidian
+    # obsidian's app:// request filter reads frame.origin, but electron 45.4.1 sends some requests
+    # (workers) with no frame: main-process "reading 'origin'" error on launch + vault indexing stalls.
+    # treat frameless requests as obsidian's own. started with electron 45.3.4 -> 45.4.1 (2026-11-28);
+    # drop once obsidian handles it (replace-fail breaks the build when the line changes)
+    (obsidian.overrideAttrs (old: {
+      postInstall = (old.postInstall or "") + ''
+        asar extract $out/share/obsidian/obsidian.asar obsidian-src
+        substituteInPlace obsidian-src/main.js \
+          --replace-fail 'let{frame:d,url:g}=i,C=d.origin,' 'let{frame:d,url:g}=i,C=d?d.origin:he.slice(0,-1),'
+        chmod u+w $out/share/obsidian/obsidian.asar
+        asar pack obsidian-src $out/share/obsidian/obsidian.asar
+        chmod 444 $out/share/obsidian/obsidian.asar
+      '';
+    }))
     anki-bin
     gimp
     inkscape
