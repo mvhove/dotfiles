@@ -74,6 +74,9 @@ in
     EDITOR = "nano";
     TERMINAL = "gnome-terminal";
     BROWSER = "firefox";
+    # qt's own wayland titlebar has close/min/max baked in; the adwaita one (qadwaitadecorations in
+    # packages) looks like GNOME's and follows the wm button-layout
+    QT_WAYLAND_DECORATION = "adwaita";
   };
 
   programs.home-manager.enable = true;
@@ -141,6 +144,8 @@ in
     # gramps
     pdfarranger
     googleearth-pro
+    qadwaitadecorations # gnome-style titlebars for qt5 apps (QT_WAYLAND_DECORATION above)
+    qadwaitadecorations-qt6
 
     # games
     lutris
@@ -430,6 +435,7 @@ in
     "org/gnome/desktop/wm/preferences" = {
       titlebar-font = "Fira Sans SemiBold 12";
       titlebar-uses-system-font = false;
+      button-layout = "appmenu:"; # no close (or min/max) buttons; close with the keybind
     };
 
     # GTK3 file chooser
