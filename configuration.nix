@@ -183,13 +183,6 @@
     };
   };
 
-  # chromium (installed in home.nix) builds its whole ui palette from this colour; policy, so it
-  # replaces chromium's own theme picker
-  programs.chromium = {
-    enable = true;
-    extraOpts.BrowserThemeColor = "#fbb86c";
-  };
-
   programs.gamemode.enable = true;
 
   programs.steam = {
