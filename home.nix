@@ -37,7 +37,7 @@ let
     EOF
   '';
 
-  workspaces = lib.range 1 7; # gnome has no workspace 0; 5-7 are the pinned comms ones
+  workspaces = lib.range 1 7; # gnome has no workspace 0; 5-7 are the pinned ones
   bind = prefix: mods: lib.listToAttrs (map (n: {
     name = "${prefix}-${toString n}";
     value = [ "${mods}${toString n}" ];
@@ -64,6 +64,27 @@ let
     desktopName = "Remmina Applet";
     exec = "remmina -i";
     icon = "org.remmina.Remmina";
+  };
+  # localsend straight to the tray so the phone can always send to it
+  localsendHidden = pkgs.makeDesktopItem {
+    name = "localsend-hidden";
+    desktopName = "LocalSend";
+    exec = "localsend_app --hidden";
+    icon = "localsend";
+  };
+  # tray icon so closing signal's window doesn't quit it
+  signalTray = pkgs.makeDesktopItem {
+    name = "signal-tray";
+    desktopName = "Signal";
+    exec = "signal-desktop --use-tray-icon";
+    icon = "signal-desktop";
+  };
+  # obsidian is an override in home.packages, so autostart gets its own entry
+  obsidianAutostart = pkgs.makeDesktopItem {
+    name = "obsidian-autostart";
+    desktopName = "Obsidian";
+    exec = "obsidian";
+    icon = "obsidian";
   };
 in
 {
@@ -113,6 +134,7 @@ in
     gnomeExtensions.accent-hold # hold a letter for accents; trialling against compose
     gnomeExtensions.panel-date-format # top bar clock as day month (gnome only offers its locale's order)
     gnomeExtensions.auto-move-windows # pins always-open apps to far workspaces, like i3's assign
+    gnomeExtensions.appindicator # tray icons in the top bar (proton vpn lives there, started minimized)
 
     # productivity / media
     libreoffice
@@ -351,6 +373,7 @@ in
         "accent-hold@griffit.gmail.com"
         "panel-date-format@keiii.github.com"
         "auto-move-windows@gnome-shell-extensions.gcampax.github.com"
+        "appindicatorsupport@rgcjonas.gmail.com"
       ];
       # anything not listed above stays off anyway; this just clears names of removed ones
       disabled-extensions = lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
@@ -366,10 +389,10 @@ in
     "org/gnome/shell/extensions/user-theme".name = "Gold";
 
     # always-open apps live on far workspaces, only reached on purpose (autostarted below)
+    # legcord and localsend start in the tray instead
     "org/gnome/shell/extensions/auto-move-windows".application-list = [
-      "signal.desktop:5"
-      "legcord.desktop:6"
-      "app.legcord.Legcord.desktop:6" # electron's own id for the window, in case wayland reports that one
+      "md.obsidian.Obsidian.desktop:5"
+      "signal.desktop:6"
       "thunderbird.desktop:7"
     ];
 
@@ -774,10 +797,12 @@ in
     enable = true;
     entries = [
       "${pkgs.legcord}/share/applications/legcord.desktop"
-      "${pkgs.signal-desktop}/share/applications/signal.desktop"
+      "${signalTray}/share/applications/signal-tray.desktop"
+      "${obsidianAutostart}/share/applications/obsidian-autostart.desktop"
       "${pkgs.thunderbird}/share/applications/thunderbird.desktop"
       "${pkgs.proton-vpn}/share/applications/proton.vpn.app.gtk.desktop" # auto-connect is set in the app
       "${remminaApplet}/share/applications/remmina-applet.desktop"
+      "${localsendHidden}/share/applications/localsend-hidden.desktop"
     ];
   };
 
@@ -924,6 +949,8 @@ in
     "Pinta/palette.txt"   # custom palette
     "remmina/remmina.pref" # minus `secret=` (remmina makes a new one; it encrypts saved passwords)
     "legcord/storage/settings.json" # tray, vencord, spellcheck (customIcon/modCache dropped, they hold store paths)
+    "Proton/VPN/settings.json"   # kill switch standard, netshield ads+trackers, moderate nat
+    "Proton/VPN/app-config.json" # auto-connect to fastest US server, start minimized to the tray
   ]));
 
   # --- scrivener (wine) ---

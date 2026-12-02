@@ -25,7 +25,7 @@
     "performanceMode": "none",
     "skipSplash": true,
     "inviteWebsocket": true,
-    "startMinimized": "off",
+    "startMinimized": "tray",
     "disableHttpCache": false,
     "customJsBundle": "https://legcord.app/placeholder.js",
     "customCssBundle": "https://legcord.app/placeholder.css",
