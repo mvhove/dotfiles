@@ -1,0 +1,31 @@
+/* TK placeholders: regex-mark wraps every TK / TKTK in span.tk (rule in plugins/regex-mark/data.json).
+   gold in the text, plus a TK marker in the left margin of any line or paragraph holding one,
+   like ghost's editor. editor lines (.cm-line) and reading view blocks alike */
+.tk {
+  color: #fbb86c;
+  font-weight: 600;
+}
+
+.markdown-source-view .cm-line:has(.tk),
+.markdown-rendered :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td):has(.tk) {
+  position: relative;
+}
+
+.markdown-source-view .cm-line:has(.tk)::after,
+.markdown-rendered :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td):has(.tk)::after {
+  content: "TK";
+  position: absolute;
+  left: -3.2em;
+  top: 0.45em;
+  padding: 0 0.4em;
+  border-radius: 3px;
+  background: #fbb86c;
+  color: var(--background-primary);
+  font: 600 0.7em/1.6 var(--font-interface);
+  pointer-events: none;
+}
+
+/* a paragraph holding a list or quote that already has its own marker shouldn't double up */
+.markdown-rendered :is(li, blockquote):has(:is(p, li):has(.tk))::after {
+  content: none;
+}

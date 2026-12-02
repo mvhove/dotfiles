@@ -6,7 +6,8 @@
     "downscalePercent": 100
   },
   "alwaysUpdateLinks": true,
-  "spellcheck": false,
+  "spellcheck": true,
   "promptDelete": false,
-  "openBehavior": "daily"
+  "openBehavior": "daily",
+  "attachmentFolderPath": "embeds"
 }

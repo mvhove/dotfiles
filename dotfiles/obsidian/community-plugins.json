@@ -1,5 +1,6 @@
 [
   "obsidian-smart-typography",
-  "templater-obsidian",
-  "dataview"
+  "dataview",
+  "regex-mark",
+  "custom-sort"
 ]

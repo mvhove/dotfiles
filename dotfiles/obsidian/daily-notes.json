@@ -1,3 +1,5 @@
 {
-  "format": "D MMM Y"
+  "format": "YYYY/MMM/D MMM Y",
+  "template": "templates/daily template",
+  "folder": "daily"
 }

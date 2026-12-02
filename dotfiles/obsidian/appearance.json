@@ -5,7 +5,8 @@
   "textFontFamily": "IBM Plex Serif",
   "monospaceFontFamily": "IBM Plex Mono",
   "enabledCssSnippets": [
-    "system-font"
+    "system-font",
+    "tk-markers"
   ],
   "nativeMenus": true,
   "theme": "obsidian"

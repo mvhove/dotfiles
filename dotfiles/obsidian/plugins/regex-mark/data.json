@@ -1,0 +1,23 @@
+{
+  "mark": [
+    {
+      "regex": "\\bTK(?:TK)*\\b",
+      "flags": [
+        "g"
+      ],
+      "class": "tk",
+      "hide": false,
+      "viewMode": {
+        "reading": true,
+        "source": true,
+        "live": true,
+        "codeBlock": false
+      }
+    }
+  ],
+  "pattern": {
+    "open": "{{open:(.*?)}}",
+    "close": "{{close:(.*?)}}"
+  },
+  "propertyName": "regex_mark"
+}
