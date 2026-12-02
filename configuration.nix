@@ -62,6 +62,9 @@
   };
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
+  # no screen reader: orca is what turns on speech-dispatcher (+ its voices)
+  services.orca.enable = false;
+  services.speechd.enable = false;
   environment.gnome.excludePackages = with pkgs; [
     epiphany
     simple-scan
@@ -69,7 +72,20 @@
     gnome-contacts
     # new (bad) gnome console
     gnome-console
+    # unused: spotify covers music, firefox covers maps, journalctl covers logs
+    gnome-music
+    gnome-tour
+    gnome-maps
+    gnome-logs
   ];
+
+  # phone -> desktop remote control over RDP. sharing settings + cert: home.nix; the login (a secret,
+  # kept in the keyring) is set once by hand: grdctl rdp set-credentials
+  networking.firewall.allowedTCPPorts = [ 3389 ];
+  # nixos links these units without enabling them; settings hides System > Remote Desktop unless the
+  # system one reports enabled (it also runs remote login), and the user one starts sharing at login
+  systemd.services.gnome-remote-desktop.wantedBy = [ "graphical.target" ];
+  systemd.user.services.gnome-remote-desktop.wantedBy = [ "gnome-session.target" ];
   # what "sans-serif"/"serif"/"monospace" mean to apps and sites (fonts are in home.nix)
   fonts.fontconfig.defaultFonts = {
     sansSerif = [ "Fira Sans" ];

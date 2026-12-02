@@ -110,6 +110,7 @@ cat <<'EOF'
   - yubikey for sudo: mkdir -p ~/.config/Yubico && pamu2fcfg > ~/.config/Yubico/u2f_keys
     (backup key: pamu2fcfg -n >> ~/.config/Yubico/u2f_keys)
   - Wi-Fi networks (passwords aren't in the repo)
+  - remote desktop login (phone -> PC over RDP): grdctl rdp set-credentials
   - sign in: Firefox / Bitwarden, Proton VPN, Steam, Signal, Slack, Legcord, Spotify, Zoom, Teams
     (Legcord asks for GNOME's global shortcuts permission on start until you approve it)
   - proton bridge: systemctl --user stop protonmail-bridge, then protonmail-bridge --cli:

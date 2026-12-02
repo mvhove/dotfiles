@@ -55,12 +55,6 @@ let
   # symlink to the file in the repo (not the store), so the app can keep writing to it
   live = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}";
 
-  remminaApplet = pkgs.makeDesktopItem {
-    name = "remmina-applet";
-    desktopName = "Remmina Applet";
-    exec = "remmina -i";
-    icon = "org.remmina.Remmina";
-  };
   # localsend straight to the tray so the phone can always send to it
   localsendHidden = pkgs.makeDesktopItem {
     name = "localsend-hidden";
@@ -116,7 +110,6 @@ in
     slack
     teams-for-linux
     zoom-us
-    remmina
 
     # yubikey (ykman, authenticator app for TOTP codes)
     yubikey-manager
@@ -440,6 +433,14 @@ in
       power-button-action = "interactive";
     };
 
+    # desktop sharing over rdp, with remote control (the cert is made by home.activation.rdpCert)
+    "org/gnome/desktop/remote-desktop/rdp" = {
+      enable = true;
+      view-only = false;
+      tls-cert = "${config.home.homeDirectory}/.local/share/gnome-remote-desktop/rdp-tls.crt";
+      tls-key = "${config.home.homeDirectory}/.local/share/gnome-remote-desktop/rdp-tls.key";
+    };
+
     "org/gnome/GWeather4".temperature-unit = "fahrenheit";
     "org/gnome/TextEditor".style-scheme = "peninsula-dark";
     "org/virt-manager/virt-manager".xmleditor-enabled = true;
@@ -672,6 +673,27 @@ in
 
   # spellcheck languages are app-wide, in electron's Preferences (not the vault, not synced).
   # obsidian rewrites that file, so merge the one key in rather than owning it
+  # self-signed cert for desktop sharing, made once per machine (the phone asks to trust it the first time)
+  home.activation.rdpCert = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    dir="$HOME/.local/share/gnome-remote-desktop"
+    if [ ! -s "$dir/rdp-tls.crt" ]; then
+      run mkdir -p "$dir"
+      run ${pkgs.openssl}/bin/openssl req -x509 -newkey rsa:4096 -sha256 -days 3650 -nodes \
+        -subj "/CN=$(${pkgs.hostname}/bin/hostname)" -keyout "$dir/rdp-tls.key" -out "$dir/rdp-tls.crt" 2>/dev/null
+      run chmod 600 "$dir/rdp-tls.key"
+    fi
+  '';
+
+  # localsend: closing the window (super+q) hides it to the tray instead of quitting. merged into its
+  # own prefs file (alias, history etc. stay); takes effect next time it starts
+  home.activation.localsendTray = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    f="$HOME/.local/share/org.localsend.localsend_app/shared_preferences.json"
+    run mkdir -p "$(dirname "$f")"
+    [ -s "$f" ] || echo '{}' > "$f"
+    tmp=$(mktemp)
+    ${pkgs.jq}/bin/jq -c '."flutter.ls_minimize_to_tray" = true' "$f" > "$tmp" && run mv "$tmp" "$f" || rm -f "$tmp"
+  '';
+
   home.activation.obsidianSpellcheck = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     f="$HOME/.config/obsidian/Preferences"
     run mkdir -p "$(dirname "$f")"
@@ -790,7 +812,6 @@ in
       "${obsidianAutostart}/share/applications/obsidian-autostart.desktop"
       "${pkgs.thunderbird}/share/applications/thunderbird.desktop"
       "${pkgs.proton-vpn}/share/applications/proton.vpn.app.gtk.desktop" # auto-connect is set in the app
-      "${remminaApplet}/share/applications/remmina-applet.desktop"
       "${localsendHidden}/share/applications/localsend-hidden.desktop"
     ];
   };
@@ -798,7 +819,7 @@ in
   # --- gtk4 / libadwaita ---
   # exact wm gold accent; GNOME's accent setting only offers presets
   xdg.configFile."gtk-4.0/gtk.css".source = ./dotfiles/gtk/gtk4.css;
-  # gtk3 (libreoffice, gimp, inkscape, remmina, virt-manager, gnome-terminal's window) ignores the
+  # gtk3 (libreoffice, gimp, inkscape, virt-manager, gnome-terminal's window) ignores the
   # accent entirely, so this recolours Adwaita's own selectors
   xdg.configFile."gtk-3.0/gtk.css".source = ./dotfiles/gtk/gtk3.css;
   # round text metrics to whole pixels (gtk 4.16+ ignores hint-font-metrics unless font-rendering is manual)
@@ -810,7 +831,7 @@ in
   '';
 
   # --- qt ---
-  # qt apps (qgis, vlc, openrgb, prismlauncher) don't read GNOME's settings. qt5ct/qt6ct hand them
+  # qt apps (qgis, openrgb, prismlauncher) don't read GNOME's settings. qt5ct/qt6ct hand them
   # the same fonts, a libadwaita-dark palette with the wm gold, and GNOME's file chooser (portal).
   # qgis's own font option is "Qt default", so it follows this too
   qt = let
@@ -864,7 +885,7 @@ in
         fixed = ''"IBM Plex Mono,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"'';
       };
     };
-    # qt5 (vlc) only knows light/regular weights, no Book in between, so regular
+    # qt5 only knows light/regular weights, no Book in between, so regular
     qt5ctSettings = {
       Appearance = appearance (scheme "qt5" (_: [ ]));
       Fonts = {
@@ -935,7 +956,6 @@ in
     "RStudio/config.json" # desktop app: editor font
     "Pinta/settings.xml"  # text tool font, jpg quality, recent colours
     "Pinta/palette.txt"   # custom palette
-    "remmina/remmina.pref" # minus `secret=` (remmina makes a new one; it encrypts saved passwords)
     "legcord/storage/settings.json" # tray, vencord, spellcheck (customIcon/modCache dropped, they hold store paths)
     "Proton/VPN/settings.json"   # kill switch standard, netshield ads+trackers, moderate nat
     "Proton/VPN/app-config.json" # auto-connect to fastest US server, start minimized to the tray
