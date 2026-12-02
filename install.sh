@@ -110,10 +110,17 @@ cat <<'EOF'
   - yubikey for sudo: mkdir -p ~/.config/Yubico && pamu2fcfg > ~/.config/Yubico/u2f_keys
     (backup key: pamu2fcfg -n >> ~/.config/Yubico/u2f_keys)
   - Wi-Fi networks (passwords aren't in the repo)
-  - sign in: Firefox / Bitwarden, Thunderbird, protonmail-bridge, Steam,
-    Signal, Slack, Legcord, Spotify, Zoom, Teams
-  - restore data from backup: ~/Documents, Obsidian vault notes (settings are in the repo), Anki, game saves,
-    VM disk images (/var/lib/libvirt/images), Thunderbird profile
+  - sign in: Firefox / Bitwarden, Proton VPN, Steam, Signal, Slack, Legcord, Spotify, Zoom, Teams
+    (Legcord asks for GNOME's global shortcuts permission on start until you approve it)
+  - proton bridge: systemctl --user stop protonmail-bridge, then protonmail-bridge --cli:
+    login, turn off autoupdates (see `help`), `info` for the imap/smtp password, exit;
+    then systemctl --user start protonmail-bridge (first sync takes hours)
+  - thunderbird: manual account, 127.0.0.1, IMAP 1143 / SMTP 1025, STARTTLS, password from
+    bridge `info`; accept the self-signed cert
+  - obsidian: sign in to Obsidian Sync, open ~/Documents/musings as the vault
+    (settings and plugins are in the repo, the notes come from Sync)
+  - restore data from backup: ~/Documents, Anki, game saves, ~/.wine-scrivener,
+    VM disk images (/var/lib/libvirt/images)
   - win11 VM: restore /var/lib/libvirt/images/win11.qcow2 (+ /var/lib/libvirt/swtpm, qemu/nvram),
     then: virsh -c qemu:///system define ~/nixos/dotfiles/libvirt/win11.xml
   - main machine only: commit hardware-configuration.nix + facter.json

@@ -667,7 +667,7 @@ in
   xdg.configFile."legcord/quickCss.css".source = live "legcord/quickCss.css";
 
   # --- obsidian ---
-  # vault settings live in the repo (same trick as vscode); the notes themselves come from backup.
+  # vault settings live in the repo (same trick as vscode); the notes themselves come from Obsidian Sync.
   # workspace.json (open tabs, pane layout) is left out on purpose, it churns constantly
 
   # spellcheck languages are app-wide, in electron's Preferences (not the vault, not synced).
