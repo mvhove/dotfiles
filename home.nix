@@ -155,19 +155,14 @@ in
     anki-bin
     gimp
     inkscape
-    vlc
-    # audacity
-    # guvcview
     spotify
     qgis
-    # gramps
     pdfarranger
     googleearth-pro
     qadwaitadecorations # gnome-style titlebars for qt5 apps (QT_WAYLAND_DECORATION above)
     qadwaitadecorations-qt6
 
     # games
-    lutris
     prismlauncher
     protontricks
     wineWow64Packages.stable
@@ -179,7 +174,6 @@ in
     ripgrep
     # lazygit: programs.lazygit below; rebuild offers it when the repo is dirty
     # btop: programs.btop below
-    # neofetch
     fastfetch
     duckdb
     yt-dlp
@@ -228,13 +222,10 @@ in
     lshw
     pciutils
     nixos-facter # hardware report (facter.json) the config reads
-    openrgb-with-all-plugins
 
     # fonts
     fira
     ibm-plex
-    roboto
-    source-serif
   ];
 
   # ===== shell =====
@@ -939,7 +930,6 @@ in
     "GIMP/3.2/gimprc"     # GIMP prefs
     "GIMP/3.2/shortcutsrc"
     "inkscape/preferences.xml"
-    "vlc/vlcrc"           # just: no privacy prompt, fetch metadata online
     "gtk-3.0/bookmarks"   # nautilus sidebar
     "rstudio/rstudio-prefs.json" # theme, font size
     "RStudio/config.json" # desktop app: editor font

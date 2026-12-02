@@ -15,7 +15,7 @@ My NixOS config: a flake with home-manager, on nixos-unstable, GNOME desktop. On
 | `home.nix` | Everything home-manager, in sections: packages (user packages, fonts, Python env); shell (bash aliases, `ai-shell` terminal capture); gnome (keybindings, pop-shell, fonts, power, file chooser, terminal palette); apps (git, gh, VS Code, Obsidian vault settings, RStudio theme, default apps, XDG dirs, autostart, seeded configs, Scrivener launcher) |
 | `dotfiles/vscode`, `dotfiles/obsidian` | Settings symlinked live from the repo, so edits made in the app land here |
 | `dotfiles/rstudio` | The Vibe editor theme (VS Code colours) |
-| `dotfiles/seed/` | Configs for apps that rewrite their own files (GIMP, Inkscape, VLC, RStudio, Nautilus bookmarks, monitor layout): copied in once on a fresh install, never overwritten |
+| `dotfiles/seed/` | Configs for apps that rewrite their own files (GIMP, Inkscape, RStudio, Nautilus bookmarks, monitor layout): copied in once on a fresh install, never overwritten |
 | `dotfiles/dconf/extra.ini` | Raw dconf values too fiddly for Nix (weather location, colour picker swatches), loaded on every switch |
 | `dotfiles/libvirt/win11.xml` | The Windows 11 VM definition (disk image comes from backup) |
 | `install.sh` | Bootstrap onto a fresh install |
@@ -48,5 +48,5 @@ Secrets and personal data: SSH keys, Wi-Fi passwords, app logins, and documents.
 - **Varmilo keyboard**: identifies as an Apple keyboard, so it goes through `hid_apple`;
   `hid_apple.fnmode=2` (configuration.nix) makes F1–F12 plain function keys.
 - **G502 X**: DPI/buttons via Piper (`services.ratbagd`).
-- **ASRock RGB**: OpenRGB (in packages). Profile: _TODO: where it's saved / whether it's in firmware_.
+- **ASRock RGB**: no OpenRGB; lighting is whatever the board firmware holds.
 - **BIOS/UEFI**: needs SVM (AMD virtualisation) on for libvirt. _TODO: boot order, Secure Boot state, XMP/EXPO, anything else changed from defaults_.
