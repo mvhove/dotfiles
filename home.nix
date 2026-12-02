@@ -2,6 +2,11 @@
 
 let
   # --- packages ---
+  # ocr languages
+  tesseract = pkgs.tesseract.override {
+    enableLanguages = [ "eng" "fra" "deu" "frk" "dan" "dan_frak" "pol" "lat" "osd" ];
+  };
+
   # r packages, shared by rstudio and command-line R/Rscript
   rPkgs = with pkgs.rPackages; [
     # big files: voter files, BOE exports
@@ -172,7 +177,7 @@ in
     imagemagick
     ghostscript
     poppler-utils
-    ocrmypdf
+    (ocrmypdf.override { inherit tesseract; })
     tesseract
     popsicle
     (rstudioWrapper.override { packages = rPkgs; }) # fixed (2026-11-29) ~~quarto asserts pandoc < 3.8, nixpkgs has 3.11 (2026-11-24)~~
@@ -190,7 +195,7 @@ in
       xlrd
       geopy
       pdf2image
-      pytesseract
+      (pytesseract.override { inherit tesseract; })
       # data analysis: big files, geo, record linkage, charts, bayes, notebooks
       # polars # segfaults python when numpy/pandas/pyarrow load after it (nixpkgs #326230, 2026-11-29)
       pyarrow
