@@ -124,7 +124,6 @@ in
     gnome-tweaks
     gnomeExtensions.pop-shell
     gnomeExtensions.user-themes # gold shell theme, see the gnome section
-    gnomeExtensions.accent-hold # hold a letter for accents; trialling against compose
     gnomeExtensions.panel-date-format # top bar clock as day month (gnome only offers its locale's order)
     gnomeExtensions.auto-move-windows # pins always-open apps to far workspaces, like i3's assign
     gnomeExtensions.appindicator # tray icons in the top bar (proton vpn lives there, started minimized)
@@ -354,7 +353,6 @@ in
       enabled-extensions = [
         "pop-shell@system76.com"
         "user-theme@gnome-shell-extensions.gcampax.github.com" # loads the gold shell theme
-        "accent-hold@griffit.gmail.com"
         "panel-date-format@keiii.github.com"
         "auto-move-windows@gnome-shell-extensions.gcampax.github.com"
         "appindicatorsupport@rgcjonas.gmail.com"
@@ -384,25 +382,6 @@ in
 
     # gnome's own 24h format with day and month swapped; ∶ is the ratio sign gnome uses for the colon
     "org/gnome/shell/extensions/panel-date-format".format = "%a %-d %b  %H∶%M";
-
-    # french-first order; a custom table replaces the built-in one, capitals included
-    "org/gnome/shell/extensions/accent-hold" = {
-      press-and-hold = false; # held letters just repeat; the picker is <Super>e only
-      pick-on-release = true; # letting go of the held letter types the highlighted accent
-      show-indicator = false;
-      accents = builtins.toJSON {
-        a = [ "à" "â" "æ" "ä" "á" "ã" "å" ];  A = [ "À" "Â" "Æ" "Ä" "Á" "Ã" "Å" ];
-        e = [ "é" "è" "ê" "ë" "ē" ];          E = [ "É" "È" "Ê" "Ë" "Ē" ];
-        i = [ "î" "ï" "í" "ì" "ī" ];          I = [ "Î" "Ï" "Í" "Ì" "Ī" ];
-        o = [ "ô" "œ" "ö" "ó" "ò" "ø" "õ" ];  O = [ "Ô" "Œ" "Ö" "Ó" "Ò" "Ø" "Õ" ];
-        u = [ "ù" "û" "ü" "ú" "ū" ];          U = [ "Ù" "Û" "Ü" "Ú" "Ū" ];
-        c = [ "ç" "ć" "č" ];                  C = [ "Ç" "Ć" "Č" ];
-        n = [ "ñ" "ń" ];                      N = [ "Ñ" "Ń" ];
-        y = [ "ÿ" "ý" ];                      Y = [ "Ÿ" "Ý" ];
-        s = [ "ß" "š" ];                      S = [ "Š" ];
-        z = [ "ž" "ź" "ż" ];                  Z = [ "Ž" "Ź" "Ż" ];
-      };
-    };
 
     "org/gnome/shell/extensions/pop-shell" = {
       tile-by-default = true;
