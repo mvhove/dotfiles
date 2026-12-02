@@ -6,5 +6,7 @@
   "monospaceFontFamily": "IBM Plex Mono",
   "enabledCssSnippets": [
     "system-font"
-  ]
+  ],
+  "nativeMenus": true,
+  "theme": "obsidian"
 }
