@@ -382,8 +382,8 @@ in
       "thunderbird.desktop:7"
     ];
 
-    # gnome's own 12h format with day and month swapped; ∶ is the ratio sign gnome uses for the colon
-    "org/gnome/shell/extensions/panel-date-format".format = "%a %-d %b  %-l∶%M %p";
+    # gnome's own 24h format with day and month swapped; ∶ is the ratio sign gnome uses for the colon
+    "org/gnome/shell/extensions/panel-date-format".format = "%a %-d %b  %H∶%M";
 
     # french-first order; a custom table replaces the built-in one, capitals included
     "org/gnome/shell/extensions/accent-hold" = {
@@ -452,7 +452,7 @@ in
     "org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
       accent-color = "yellow"; # closest preset to the wm gold #fbb86c; apps get the exact gold via dotfiles/gtk/gtk4.css
-      clock-format = "12h";
+      clock-format = "24h";
       clock-show-weekday = true;
       font-name = "Fira Sans Semi-Light 12"; # pango's semi-light (350) is fira's Book face; "Book" would pick Regular
       document-font-name = "IBM Plex Serif 12"; # ~~trial,~~ was Roboto 11
@@ -468,7 +468,7 @@ in
 
     # GTK3 file chooser
     "org/gtk/settings/file-chooser" = {
-      clock-format = "12h";
+      clock-format = "24h";
       show-hidden = true;
       show-size-column = true;
       show-type-column = true;
