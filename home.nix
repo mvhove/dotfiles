@@ -658,11 +658,48 @@ in
   '';
 
   home.file = lib.genAttrs
-    (map (f: "Documents/Obsidian Vault/.obsidian/${f}.json") [ "appearance" "app" "core-plugins" "graph" ])
+    (map (f: "Documents/musings/.obsidian/${f}.json") [ "appearance" "app" "core-plugins" "community-plugins" "daily-notes" "graph" ])
     (target: { source = live "obsidian/${baseNameOf target}"; })
   # interface weight to match GNOME's font (enabled in appearance.json)
   // {
-    "Documents/Obsidian Vault/.obsidian/snippets/system-font.css".source = live "obsidian/snippets/system-font.css";
+    "Documents/musings/.obsidian/snippets/system-font.css".source = live "obsidian/snippets/system-font.css";
+  }
+  # community plugins: code pinned from github releases (read-only, so bump version + hashes here
+  # instead of obsidian's updater); plugin settings (data.json) stay live in the repo
+  // lib.concatMapAttrs (id: p:
+    let dir = "Documents/musings/.obsidian/plugins/${id}"; in
+    lib.mapAttrs' (f: hash: lib.nameValuePair "${dir}/${f}" {
+      source = pkgs.fetchurl { url = "https://github.com/${p.repo}/releases/download/${p.version}/${f}"; inherit hash; };
+    }) p.files
+    // { "${dir}/data.json".source = live "obsidian/plugins/${id}/data.json"; })
+  {
+    obsidian-smart-typography = {
+      repo = "mgmeyers/obsidian-smart-typography";
+      version = "1.0.18";
+      files = {
+        "main.js" = "sha256-ocaQugyT2+PyA/9uFAELdzcWHjrGzre/liXRl/YgvOQ=";
+        "manifest.json" = "sha256-6lOk0NpE6xdw002cmrjwpxBG2Lm1wJLsXy0CoOWjVZ8=";
+      };
+    };
+    templater-obsidian = {
+      repo = "SilentVoid13/Templater";
+      version = "2.27.0";
+      files = {
+        "main.js" = "sha256-C0oi56OHH5KeGGVtnzx979hYjJ3FhFYguaFuCtt8mi8=";
+        "manifest.json" = "sha256-qdEN9Ee5zmDnLfd1zqZvJG2sqsHy5QiwI1hVUvCL6QA=";
+        "styles.css" = "sha256-Z6bdLR1t7coSh8M0yohOxBlkM/ccpHOIoL0+rBTPi18=";
+      };
+    };
+    # dataviewjs on (data.json): the old templates' external-links tables need it
+    dataview = {
+      repo = "blacksmithgu/obsidian-dataview";
+      version = "0.5.68";
+      files = {
+        "main.js" = "sha256-eU6ert5zkgu41UsO2k9d4hgtaYzGOHdFAPJPFLzU2gs=";
+        "manifest.json" = "sha256-kjXbRxEtqBuFWRx57LmuJXTl5yIHBW6XZHL5BhYoYYU=";
+        "styles.css" = "sha256-MwbdkDLgD5ibpyM6N/0lW8TT9DQM7mYXYulS8/aqHek=";
+      };
+    };
   }
   # --- compose ---
   # compose (right alt): defaults cover — – … − « » “ ” ‘ ’ and french letters
