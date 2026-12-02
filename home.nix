@@ -100,7 +100,6 @@ in
   home.packages = with pkgs; [
     # internet / comms
     # thunderbird: programs.thunderbird in configuration.nix (gold accent prefs)
-    # brave
     proton-vpn # was protonvpn-gui, renamed upstream
     protonmail-bridge
     chromium
