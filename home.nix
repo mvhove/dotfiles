@@ -379,7 +379,9 @@ in
       disabled-extensions = lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
       favorite-apps = [
         "firefox.desktop"
+        "thunderbird.desktop"
         "legcord.desktop"
+        "signal.desktop"
         "org.gnome.Terminal.desktop"
         "org.gnome.Nautilus.desktop"
         "md.obsidian.Obsidian.desktop" # where stock gnome puts text editor, after files
@@ -391,8 +393,8 @@ in
     # always-open apps live on far workspaces, only reached on purpose (autostarted below)
     # legcord and localsend start in the tray instead
     "org/gnome/shell/extensions/auto-move-windows".application-list = [
-      "md.obsidian.Obsidian.desktop:5"
-      "signal.desktop:6"
+      "md.obsidian.Obsidian.desktop:6"
+      "signal.desktop:5"
       "thunderbird.desktop:7"
     ];
 

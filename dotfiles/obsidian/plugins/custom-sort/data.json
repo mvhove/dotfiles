@@ -8,5 +8,6 @@
   "customSortContextSubmenu": true,
   "automaticBookmarksIntegration": false,
   "bookmarksContextMenus": false,
-  "bookmarksGroupToConsumeAsOrderingReference": "sortspec"
+  "bookmarksGroupToConsumeAsOrderingReference": "sortspec",
+  "delayForInitialApplication": 1000
 }
