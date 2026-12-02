@@ -658,11 +658,13 @@ in
   '';
 
   home.file = lib.genAttrs
-    (map (f: "Documents/musings/.obsidian/${f}.json") [ "appearance" "app" "core-plugins" "community-plugins" "daily-notes" "graph" ])
+    (map (f: "Documents/musings/.obsidian/${f}.json") [ "appearance" "app" "core-plugins" "community-plugins" "daily-notes" "graph" "templates" ])
     (target: { source = live "obsidian/${baseNameOf target}"; })
   # interface weight to match GNOME's font (enabled in appearance.json)
   // {
     "Documents/musings/.obsidian/snippets/system-font.css".source = live "obsidian/snippets/system-font.css";
+    # gold TK markers in the margin (needs the regex-mark plugin below)
+    "Documents/musings/.obsidian/snippets/tk-markers.css".source = live "obsidian/snippets/tk-markers.css";
   }
   # community plugins: code pinned from github releases (read-only, so bump version + hashes here
   # instead of obsidian's updater); plugin settings (data.json) stay live in the repo
@@ -681,13 +683,23 @@ in
         "manifest.json" = "sha256-6lOk0NpE6xdw002cmrjwpxBG2Lm1wJLsXy0CoOWjVZ8=";
       };
     };
-    templater-obsidian = {
-      repo = "SilentVoid13/Templater";
-      version = "2.27.0";
+    # tags TK / TKTK for the tk-markers snippet
+    regex-mark = {
+      repo = "Mara-Li/obsidian-regex-mark";
+      version = "1.11.1";
       files = {
-        "main.js" = "sha256-C0oi56OHH5KeGGVtnzx979hYjJ3FhFYguaFuCtt8mi8=";
-        "manifest.json" = "sha256-qdEN9Ee5zmDnLfd1zqZvJG2sqsHy5QiwI1hVUvCL6QA=";
-        "styles.css" = "sha256-Z6bdLR1t7coSh8M0yohOxBlkM/ccpHOIoL0+rBTPi18=";
+        "main.js" = "sha256-rvBpiQsNBjm0TlegBuXUuD4Qauea2Cusv1wI7K9RKUI=";
+        "manifest.json" = "sha256-aIOY3JMrSIodGogMaTUOvFCDfwwv3ZOZdEkRT5Pxr+Q=";
+        "styles.css" = "sha256-k8PKYKwBMYGQdc9lQDhzwHRNocMCdX40UAS6F6woTEM=";
+      };
+    };
+    # daily/ newest first; the rules live in the vault note daily/sortspec.md
+    custom-sort = {
+      repo = "SebastianMC/obsidian-custom-sort";
+      version = "3.2.0";
+      files = {
+        "main.js" = "sha256-CJMVEpVVzenpCFBjtqhVO0F546QqWo3RqnnPefsUewE=";
+        "manifest.json" = "sha256-7+78N7vhMv8Dwgk/GwXbaBe5+0WZs2JBqfHzPAM469s=";
       };
     };
     # dataviewjs on (data.json): the old templates' external-links tables need it

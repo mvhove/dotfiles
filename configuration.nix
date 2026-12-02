@@ -185,6 +185,10 @@
 
   programs.gamemode.enable = true;
 
+  # airdrop-style file/text sharing with the phone. firewall stays on, this opens only 53317
+  # (receiving was likely what broke last time, when it was a bare package with the port closed)
+  programs.localsend.enable = true;
+
   programs.steam = {
     enable = true;
     remotePlay.openFirewall = true;
