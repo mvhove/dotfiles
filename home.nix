@@ -37,7 +37,7 @@ let
     EOF
   '';
 
-  workspaces = lib.range 1 9; # gnome has no workspace 0
+  workspaces = lib.range 1 7; # gnome has no workspace 0; 5-7 are the pinned comms ones
   bind = prefix: mods: lib.listToAttrs (map (n: {
     name = "${prefix}-${toString n}";
     value = [ "${mods}${toString n}" ];
@@ -90,7 +90,7 @@ in
     # internet / comms
     # thunderbird: programs.thunderbird in configuration.nix (gold accent prefs)
     # brave
-    # protonvpn-gui
+    proton-vpn # was protonvpn-gui, renamed upstream
     protonmail-bridge
     chromium
     chromedriver
@@ -112,6 +112,7 @@ in
     gnomeExtensions.user-themes # gold shell theme, see the gnome section
     gnomeExtensions.accent-hold # hold a letter for accents; trialling against compose
     gnomeExtensions.panel-date-format # top bar clock as day month (gnome only offers its locale's order)
+    gnomeExtensions.auto-move-windows # pins always-open apps to far workspaces, like i3's assign
 
     # productivity / media
     libreoffice
@@ -349,6 +350,7 @@ in
         "user-theme@gnome-shell-extensions.gcampax.github.com" # loads the gold shell theme
         "accent-hold@griffit.gmail.com"
         "panel-date-format@keiii.github.com"
+        "auto-move-windows@gnome-shell-extensions.gcampax.github.com"
       ];
       # anything not listed above stays off anyway; this just clears names of removed ones
       disabled-extensions = lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
@@ -362,6 +364,14 @@ in
     };
 
     "org/gnome/shell/extensions/user-theme".name = "Gold";
+
+    # always-open apps live on far workspaces, only reached on purpose (autostarted below)
+    "org/gnome/shell/extensions/auto-move-windows".application-list = [
+      "signal.desktop:5"
+      "legcord.desktop:6"
+      "app.legcord.Legcord.desktop:6" # electron's own id for the window, in case wayland reports that one
+      "thunderbird.desktop:7"
+    ];
 
     # gnome's own 12h format with day and month swapped; ∶ is the ratio sign gnome uses for the colon
     "org/gnome/shell/extensions/panel-date-format".format = "%a %-d %b  %-l∶%M %p";
@@ -400,7 +410,7 @@ in
       pop-monitor-right = [ "<Super><Shift>l" ];
     };
     "org/gnome/mutter" = {
-      dynamic-workspaces = true;
+      dynamic-workspaces = false; # fixed 1-7 so super+7 always exists and pinned apps stay put
       edge-tiling = false; # pop-shell does tiling
     };
     "org/gnome/desktop/peripherals/mouse".accel-profile = "flat";
@@ -433,6 +443,7 @@ in
     };
 
     "org/gnome/desktop/wm/preferences" = {
+      num-workspaces = lib.length workspaces;
       titlebar-font = "Fira Sans SemiBold 12";
       titlebar-uses-system-font = false;
       button-layout = "appmenu:"; # no close (or min/max) buttons; close with the keybind
@@ -488,7 +499,7 @@ in
     "org/gnome/shell/keybindings" = {
       toggle-message-tray = [ ];
       toggle-quick-settings = [ ]; # <Super>s = pop-shell stacking
-    } // lib.mapAttrs (_: _: [ ]) (bind "switch-to-application" "");
+    } // lib.genAttrs (map (n: "switch-to-application-${toString n}") (lib.range 1 9)) (_: [ ]); # all of them, not just the workspace keys
 
     # pop-shell does tiling, <Super>Left/Right = focus
     "org/gnome/mutter/keybindings" = {
@@ -724,6 +735,11 @@ in
     '';
   };
 
+  # --- proton ---
+  # bridge runs headless as a user service (thunderbird talks to it on localhost); the package above
+  # stays for the cli, which is how you log in and read the imap/smtp password
+  services.protonmail-bridge.enable = true;
+
   # --- xdg ---
   xdg.userDirs = {
     enable = true;
@@ -758,6 +774,9 @@ in
     enable = true;
     entries = [
       "${pkgs.legcord}/share/applications/legcord.desktop"
+      "${pkgs.signal-desktop}/share/applications/signal.desktop"
+      "${pkgs.thunderbird}/share/applications/thunderbird.desktop"
+      "${pkgs.proton-vpn}/share/applications/proton.vpn.app.gtk.desktop" # auto-connect is set in the app
       "${remminaApplet}/share/applications/remmina-applet.desktop"
     ];
   };
