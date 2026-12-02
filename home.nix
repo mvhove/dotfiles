@@ -2,10 +2,6 @@
 
 let
   # --- packages ---
-  # every nerd font except m+ (excluded previously)
-  nerdFonts = lib.filter lib.isDerivation
-    (lib.attrValues (removeAttrs pkgs.nerd-fonts [ "m+" ]));
-
   # r packages, shared by rstudio and command-line R/Rscript
   rPkgs = with pkgs.rPackages; [
     # big files: voter files, BOE exports
@@ -239,7 +235,7 @@ in
     ibm-plex
     roboto
     source-serif
-  ] ++ nerdFonts;
+  ];
 
   # ===== shell =====
 
