@@ -1,0 +1,7 @@
+{
+    "killswitch": 1,
+    "features": {
+        "netshield": 2,
+        "moderate_nat": true
+    }
+}
