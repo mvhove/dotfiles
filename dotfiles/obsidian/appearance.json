@@ -1,5 +1,6 @@
 {
   "accentColor": "#fbb86c",
+  "theme": "obsidian",
   "showRibbon": true,
   "interfaceFontFamily": "Fira Sans",
   "textFontFamily": "IBM Plex Serif",
@@ -8,6 +9,5 @@
     "system-font",
     "tk-markers"
   ],
-  "nativeMenus": true,
-  "theme": "obsidian"
+  "nativeMenus": true
 }
