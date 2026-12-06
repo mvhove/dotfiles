@@ -116,8 +116,8 @@ cat <<'EOF'
   - proton bridge: systemctl --user stop protonmail-bridge, then protonmail-bridge --cli:
     login, turn off autoupdates (see `help`), `info` for the imap/smtp password, exit;
     then systemctl --user start protonmail-bridge (first sync takes hours)
-  - thunderbird: manual account, 127.0.0.1, IMAP 1143 / SMTP 1025, STARTTLS, password from
-    bridge `info`; accept the self-signed cert
+  - geary: add account > Other, 127.0.0.1, IMAP 1143 / SMTP 1025, STARTTLS, username and
+    password from bridge `info`; trust the self-signed cert when asked
   - obsidian: sign in to Obsidian Sync, open ~/Documents/musings as the vault
     (settings and plugins are in the repo, the notes come from Sync)
   - restore data from backup: ~/Documents, Anki, game saves, ~/.wine-scrivener,

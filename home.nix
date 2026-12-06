@@ -104,7 +104,7 @@ in
 
   home.packages = with pkgs; [
     # internet / comms
-    # thunderbird: programs.thunderbird in configuration.nix (gold accent prefs)
+    # mail: geary, comes with gnome (talks to bridge on localhost)
     proton-vpn # was protonvpn-gui, renamed upstream
     protonmail-bridge
     chromium
@@ -361,7 +361,7 @@ in
       disabled-extensions = lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
       favorite-apps = [
         "firefox.desktop"
-        "thunderbird.desktop"
+        "org.gnome.Geary.desktop"
         "legcord.desktop"
         "signal.desktop"
         "org.gnome.Terminal.desktop"
@@ -377,7 +377,7 @@ in
     "org/gnome/shell/extensions/auto-move-windows".application-list = [
       "md.obsidian.Obsidian.desktop:6"
       "signal.desktop:5"
-      "thunderbird.desktop:7"
+      "org.gnome.Geary.desktop:7"
     ];
 
     # gnome's own 24h format with day and month swapped; ∶ is the ratio sign gnome uses for the colon
@@ -753,7 +753,7 @@ in
   };
 
   # --- proton ---
-  # bridge runs headless as a user service (thunderbird talks to it on localhost); the package above
+  # bridge runs headless as a user service (geary talks to it on localhost); the package above
   # stays for the cli, which is how you log in and read the imap/smtp password
   services.protonmail-bridge.enable = true;
 
@@ -773,7 +773,7 @@ in
       "application/xhtml+xml" = "firefox.desktop";
       "x-scheme-handler/http" = "firefox.desktop";
       "x-scheme-handler/https" = "firefox.desktop";
-      "x-scheme-handler/mailto" = "thunderbird.desktop";
+      "x-scheme-handler/mailto" = "org.gnome.Geary.desktop";
       "text/plain" = "code.desktop";
       "application/zip" = "org.gnome.FileRoller.desktop";
       "x-scheme-handler/sgnl" = "signal.desktop";
@@ -793,7 +793,7 @@ in
       "${pkgs.legcord}/share/applications/legcord.desktop"
       "${signalTray}/share/applications/signal-tray.desktop"
       "${obsidianAutostart}/share/applications/obsidian-autostart.desktop"
-      "${pkgs.thunderbird}/share/applications/thunderbird.desktop"
+      "${pkgs.geary}/share/applications/org.gnome.Geary.desktop"
       "${pkgs.proton-vpn}/share/applications/proton.vpn.app.gtk.desktop" # auto-connect is set in the app
       "${localsendHidden}/share/applications/localsend-hidden.desktop"
     ];
