@@ -38,10 +38,10 @@ let
     EOF
   '';
 
-  workspaces = lib.range 1 7; # gnome has no workspace 0; 5-7 are the pinned ones
+  workspaces = lib.range 1 10; # just the <Super>N keys (0 = 10); workspaces themselves are dynamic, binds don't create any
   bind = prefix: mods: lib.listToAttrs (map (n: {
     name = "${prefix}-${toString n}";
-    value = [ "${mods}${toString n}" ];
+    value = [ "${mods}${toString (lib.mod n 10)}" ];
   }) workspaces);
 
   customKeys = {
@@ -67,19 +67,12 @@ let
     exec = "localsend_app --hidden";
     icon = "localsend";
   };
-  # tray icon so closing signal's window doesn't quit it
+  # tray icon so closing signal's window doesn't quit it; starts there with no window
   signalTray = pkgs.makeDesktopItem {
     name = "signal-tray";
     desktopName = "Signal";
-    exec = "signal-desktop --use-tray-icon";
+    exec = "signal-desktop --use-tray-icon --start-in-tray";
     icon = "signal-desktop";
-  };
-  # obsidian is an override in home.packages, so autostart gets its own entry
-  obsidianAutostart = pkgs.makeDesktopItem {
-    name = "obsidian-autostart";
-    desktopName = "Obsidian";
-    exec = "obsidian";
-    icon = "obsidian";
   };
 in
 {
@@ -125,7 +118,6 @@ in
     gnomeExtensions.pop-shell
     gnomeExtensions.user-themes # gold shell theme, see the gnome section
     gnomeExtensions.panel-date-format # top bar clock as day month (gnome only offers its locale's order)
-    gnomeExtensions.auto-move-windows # pins always-open apps to far workspaces, like i3's assign
     gnomeExtensions.appindicator # tray icons in the top bar (proton vpn lives there, started minimized)
 
     # productivity / media
@@ -354,7 +346,6 @@ in
         "pop-shell@system76.com"
         "user-theme@gnome-shell-extensions.gcampax.github.com" # loads the gold shell theme
         "panel-date-format@keiii.github.com"
-        "auto-move-windows@gnome-shell-extensions.gcampax.github.com"
         "appindicatorsupport@rgcjonas.gmail.com"
       ];
       # anything not listed above stays off anyway; this just clears names of removed ones
@@ -371,14 +362,6 @@ in
     };
 
     "org/gnome/shell/extensions/user-theme".name = "Gold";
-
-    # always-open apps live on far workspaces, only reached on purpose (autostarted below)
-    # legcord and localsend start in the tray instead
-    "org/gnome/shell/extensions/auto-move-windows".application-list = [
-      "md.obsidian.Obsidian.desktop:6"
-      "signal.desktop:5"
-      "org.gnome.Geary.desktop:7"
-    ];
 
     # gnome's own 24h format with day and month swapped; ∶ is the ratio sign gnome uses for the colon
     "org/gnome/shell/extensions/panel-date-format".format = "%a %-d %b  %H∶%M";
@@ -398,7 +381,7 @@ in
       pop-monitor-right = [ "<Super><Shift>l" ];
     };
     "org/gnome/mutter" = {
-      dynamic-workspaces = false; # fixed 1-7 so super+7 always exists and pinned apps stay put
+      dynamic-workspaces = true; # set explicitly so dconf drops the old fixed-count value
       edge-tiling = false; # pop-shell does tiling
     };
     "org/gnome/desktop/peripherals/mouse".accel-profile = "flat";
@@ -426,6 +409,7 @@ in
 
     "org/gnome/GWeather4".temperature-unit = "fahrenheit";
     "org/gnome/TextEditor".style-scheme = "peninsula-dark";
+    "org/gnome/Geary".run-in-background = true; # keeps fetching mail with no window open (autostarted below)
     "org/virt-manager/virt-manager".xmleditor-enabled = true;
 
     "org/gnome/desktop/interface" = {
@@ -439,7 +423,6 @@ in
     };
 
     "org/gnome/desktop/wm/preferences" = {
-      num-workspaces = lib.length workspaces;
       titlebar-font = "Fira Sans SemiBold 12";
       titlebar-uses-system-font = false;
       button-layout = "appmenu:"; # no close (or min/max) buttons; close with the keybind
@@ -792,10 +775,10 @@ in
     entries = [
       "${pkgs.legcord}/share/applications/legcord.desktop"
       "${signalTray}/share/applications/signal-tray.desktop"
-      "${obsidianAutostart}/share/applications/obsidian-autostart.desktop"
-      "${pkgs.geary}/share/applications/org.gnome.Geary.desktop"
       "${pkgs.proton-vpn}/share/applications/proton.vpn.app.gtk.desktop" # auto-connect is set in the app
       "${localsendHidden}/share/applications/localsend-hidden.desktop"
+      # geary with no window, for run-in-background; same filename geary writes itself when that's ticked
+      "${pkgs.geary}/share/applications/geary-autostart.desktop"
     ];
   };
 
