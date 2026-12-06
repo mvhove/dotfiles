@@ -942,6 +942,7 @@ in
     "legcord/storage/settings.json" # tray, vencord, spellcheck (customIcon/modCache dropped, they hold store paths)
     "Proton/VPN/settings.json"   # kill switch standard, netshield ads+trackers, moderate nat
     "Proton/VPN/app-config.json" # auto-connect to fastest US server, start minimized to the tray
+    "geary/account_01/geary.ini" # proton account via bridge on localhost; password goes in the keyring on first connect
     "protonmail/bridge-v3/keychain.json" # bridge keeps its password in gnome keyring (secret-service); rest of its settings are in the encrypted vault
   ]));
 

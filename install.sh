@@ -116,12 +116,10 @@ cat <<'EOF'
   - proton bridge: systemctl --user stop protonmail-bridge, then protonmail-bridge --cli:
     login, turn off autoupdates (see `help`), `info` for the imap/smtp password, exit;
     then systemctl --user start protonmail-bridge (first sync takes hours)
-  - geary: add account > Other, servers 127.0.0.1:1143 (IMAP) / 127.0.0.1:1025 (SMTP), port
-    after the colon, STARTTLS, username and password from bridge `info`; trust the
-    self-signed cert when asked. geary pre-fills SMTP as smtp.<your domain> and keeps
-    Create greyed out until that's replaced. if it still won't enable, write
-    ~/.config/geary/account_01/geary.ini by hand ([Incoming] host/port/login,
-    transport_security=start-tls, credentials=custom; [Outgoing] credentials=use-incoming)
+  - geary: the account is seeded (bridge on 127.0.0.1); on first start enter the password
+    from bridge `info`, tick remember, and trust the self-signed cert. if setting one up by
+    hand: servers go as 127.0.0.1:1143 / 127.0.0.1:1025 (port after the colon), STARTTLS,
+    and replace the pre-filled smtp.<your domain> or Create stays greyed out
   - obsidian: sign in to Obsidian Sync, open ~/Documents/musings as the vault
     (settings and plugins are in the repo, the notes come from Sync)
   - restore data from backup: ~/Documents, Anki, game saves, ~/.wine-scrivener,
