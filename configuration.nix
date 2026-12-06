@@ -62,6 +62,8 @@
   };
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
+  # mail client (gnome no longer turns geary on by itself)
+  programs.geary.enable = true;
   # no screen reader: orca is what turns on speech-dispatcher (+ its voices)
   services.orca.enable = false;
   services.speechd.enable = false;

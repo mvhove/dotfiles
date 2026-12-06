@@ -104,7 +104,7 @@ in
 
   home.packages = with pkgs; [
     # internet / comms
-    # mail: geary, comes with gnome (talks to bridge on localhost)
+    # mail: geary, enabled in configuration.nix (talks to bridge on localhost)
     proton-vpn # was protonvpn-gui, renamed upstream
     protonmail-bridge
     chromium
