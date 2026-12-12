@@ -43,7 +43,8 @@
     options = "--delete-older-than 14d";
   };
   nixpkgs.config.allowUnfree = true;
-  nixpkgs.config.permittedInsecurePackages = [ "googleearth-pro-7.3.7.1155" ];
+  # match by name, not version, so nixpkgs bumps don't break the build
+  nixpkgs.config.allowInsecurePredicate = pkg: builtins.elem (lib.getName pkg) [ "googleearth-pro" ];
 
   users.users.mvhove = {
     isNormalUser = true;
