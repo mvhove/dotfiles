@@ -144,7 +144,16 @@ in
     gimp
     inkscape
     spotify
-    qgis
+    # qgis crashes a lot on native wayland (dialogs, docks, drag and drop), so run it under xwayland.
+    # scoped to qgis so other qt apps stay on wayland
+    (symlinkJoin {
+      name = "qgis";
+      paths = [ qgis ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/qgis --set QT_QPA_PLATFORM xcb
+      '';
+    })
     pdfarranger
     googleearth-pro
     qadwaitadecorations # gnome-style titlebars for qt5 apps (QT_WAYLAND_DECORATION above)
