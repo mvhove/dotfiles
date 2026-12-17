@@ -1,0 +1,18 @@
+--- a/src/fuck_data_brokers/templates.py
++++ b/src/fuck_data_brokers/templates.py
+@@ -83,11 +83,15 @@
+     regulator = laws.REGULATOR[law][0]
+     if not regulator:
+         raise errors.Oops(laws.REGULATOR[law][1])
++    new_york = law == 'us_other' and profile.get('region', '').strip().lower() in ('new york', 'ny')
++    if new_york:
++        regulator = "the New York State Attorney General's Bureau of Internet and Technology"
+     deadline = clock.day(clock.now() + laws.NOTICE_DAYS * clock.DAY)
+     return 'Re: ' + request['subject'], '\n\n'.join([
+         'To the privacy contact at ' + broker['name'] + ',',
+         'This concerns my privacy request ' + request['ref'] + ' of ' + clock.day(request['sent_at']) + '. You have declined it again.',
+         'I would like to settle this with you directly. Please act on the request, or reply with a way to verify it that I can complete by email, by ' + deadline + '.',
++        *(['Where your privacy policy promises to honor deletion requests, failing to do so may be a deceptive business practice under New York General Business Law section 349.'] if new_york else []),
+         'If the request is still refused after that date, I will file a complaint about this refusal with ' + regulator + ' and will include this request and your replies.',
+         'If you hold no record matching the details I provided, a reply saying so settles this request.',
+         profile['name'],
