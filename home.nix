@@ -816,6 +816,56 @@ in
     };
     Install.WantedBy = [ "timers.target" ];
   };
+  # weekly: has upstream moved past the pinned commit? only says so, never bumps: the tool holds the
+  # bridge password and the profile, so new code gets read (and the patches re-checked) before it runs.
+  # code changes get a notification; broker-list-only changes just a quieter one (the daily run already
+  # fetches the live registries, so those can wait for the next bump)
+  systemd.user.services.fuck-data-brokers-upstream = {
+    Unit = {
+      Description = "check fuck-data-brokers upstream for changes since the pinned commit";
+      After = [ "network-online.target" ];
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = toString (pkgs.writers.writePython3 "fuck-data-brokers-upstream" { flakeIgnore = [ "E501" ]; } ''
+        import json
+        import subprocess
+        import urllib.request
+
+        PINNED = "${fuck-data-brokers.src.rev}"
+        URL = "https://api.github.com/repos/gary23w/f-ck_data_brokers/compare/" + PINNED + "...HEAD"
+
+        with urllib.request.urlopen(urllib.request.Request(URL, headers={"Accept": "application/vnd.github+json"}), timeout=30) as reply:
+            compare = json.load(reply)
+        ahead = compare.get("ahead_by", 0)
+        files = [f["filename"] for f in compare.get("files", [])]
+        data = [f for f in files if f.startswith("src/fuck_data_brokers/data/")]
+        code = [f for f in files if (f.startswith("src/") and f not in data) or f == "pyproject.toml"]
+        if not ahead:
+            print("up to date with " + PINNED[:7])
+        else:
+            if code:
+                title = "Data brokers: upstream changed its code"
+                body = str(ahead) + " commits past " + PINNED[:7] + ". Code: " + ", ".join(f.rsplit("/", 1)[-1] for f in code) + ". Review before bumping."
+                urgency = "normal"
+            else:
+                title = "Data brokers: upstream updated its broker lists"
+                body = str(ahead) + " commits past " + PINNED[:7] + ", lists only (" + str(len(data)) + " files). Bump when convenient."
+                urgency = "low"
+            print(title + ": " + body + "\n" + "\n".join(files))
+            subprocess.run(["${pkgs.libnotify}/bin/notify-send", "--app-name=Data brokers", "--urgency=" + urgency, title, body], check=False)
+      '');
+    };
+  };
+  systemd.user.timers.fuck-data-brokers-upstream = {
+    Unit.Description = "weekly fuck-data-brokers upstream check";
+    Timer = {
+      OnCalendar = "Mon *-*-* 12:00";
+      RandomizedDelaySec = "1h";
+      Persistent = true;
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
 
   # --- xdg ---
   xdg.userDirs = {
