@@ -21,6 +21,31 @@ let
     redist fuzzyjoin wru
   ];
 
+  # deletion letters to registered data brokers, sent through bridge; records in ~/.fuck_data_brokers.
+  # pinned to a commit (the bundled broker list moves hourly upstream; `update-list` fetches california's live one).
+  # it looks for secret-tool at /usr/bin, so point it at the store for `setup --mail bridge --remember`
+  fuck-data-brokers = pkgs.python3Packages.buildPythonApplication {
+    pname = "fuck-data-brokers";
+    version = "1.0.0-unstable-2026-12-16";
+    pyproject = true;
+    src = pkgs.fetchFromGitHub {
+      owner = "gary23w";
+      repo = "f-ck_data_brokers";
+      rev = "26930d3a5a6e4f106cdb40789b8dee218d26d287";
+      hash = "sha256-7g5utULkwbuZ6GBz7hB+GJWlSAJ6BFq3CjfAflBJCzI=";
+    };
+    build-system = with pkgs.python3Packages; [ hatchling hatch-fancy-pypi-readme ];
+    # `past` command: former names and past towns (no street addresses) go in every first letter.
+    # the names themselves live in ~/.fuck_data_brokers/state.json, not here
+    # final notice for a new york resident: names the AG's internet bureau and cites GBL 349 (no NY privacy law to cite yet)
+    patches = [ ./patches/fuck-data-brokers-past-names.patch ./patches/fuck-data-brokers-ny-final-notice.patch ];
+    nativeCheckInputs = [ pkgs.python3Packages.unittestCheckHook ];
+    postPatch = ''
+      substituteInPlace src/fuck_data_brokers/vault.py \
+        --replace-fail /usr/bin/secret-tool ${pkgs.libsecret}/bin/secret-tool
+    '';
+  };
+
   # --- gnome ---
   # gnome shell only takes the 9 accent presets, so build a copy of the installed shell's own
   # stylesheet with the accent swapped for the wm gold; rebuilt automatically on shell updates
@@ -100,6 +125,7 @@ in
     # mail: geary, enabled in configuration.nix (talks to bridge on localhost)
     proton-vpn # was protonvpn-gui, renamed upstream
     protonmail-bridge
+    fuck-data-brokers # see the packages section up top
     chromium
     chromedriver
     legcord
@@ -748,6 +774,43 @@ in
   # bridge runs headless as a user service (geary talks to it on localhost); the package above
   # stays for the cli, which is how you log in and read the imap/smtp password
   services.protonmail-bridge.enable = true;
+
+  # --- data brokers ---
+  # once a day: refresh the broker list, write the next 50 letters, read replies from INBOX and the
+  # Brokers folder (a proton filter files anything sent to the optout address there), write reminders,
+  # send through bridge. the bridge password comes from the gnome keyring (`setup --mail bridge --remember`),
+  # so it only runs while logged in; Persistent catches up on a missed day at the next login.
+  # summary lands in a notification and `journalctl --user -u fuck-data-brokers`
+  home.sessionVariables.FDB_IMAP_FOLDERS = "INBOX,Folders/Brokers";
+  systemd.user.services.fuck-data-brokers = {
+    Unit = {
+      Description = "data broker deletion letters: daily batch, replies, reminders";
+      Wants = [ "protonmail-bridge.service" ];
+      After = [ "protonmail-bridge.service" "network-online.target" ];
+    };
+    Service = {
+      Type = "oneshot";
+      Environment = [ "FDB_IMAP_FOLDERS=INBOX,Folders/Brokers" ];
+      ExecStart = toString (pkgs.writeShellScript "fuck-data-brokers-daily" ''
+        out=$(${fuck-data-brokers}/bin/fuck-data-brokers auto --limit 50 --send --inbox 2>&1)
+        status=$?
+        printf '%s\n' "$out"
+        ${pkgs.libnotify}/bin/notify-send --app-name="Data brokers" --icon=mail-send \
+          "$([ $status -eq 0 ] && echo 'Data brokers: daily run' || echo 'Data brokers: run failed')" "$out" || true
+        exit $status
+      '');
+      MemoryMax = "1G";
+    };
+  };
+  systemd.user.timers.fuck-data-brokers = {
+    Unit.Description = "daily data broker run";
+    Timer = {
+      OnCalendar = "*-*-* 11:00";
+      RandomizedDelaySec = "30m";
+      Persistent = true;
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
 
   # --- xdg ---
   xdg.userDirs = {

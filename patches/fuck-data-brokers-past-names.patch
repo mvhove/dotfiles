@@ -1,0 +1,156 @@
+diff --git a/src/fuck_data_brokers/cli.py b/src/fuck_data_brokers/cli.py
+index 837729b..3d6d183 100644
+--- a/src/fuck_data_brokers/cli.py
++++ b/src/fuck_data_brokers/cli.py
+@@ -11,7 +11,8 @@ COMMANDS = [
+     ('setup', 'tell it who you are or configure mail', [
+         ('--mail', dict(choices=['smtp', 'bridge', 'graph', 'gmail', 'clear'], help='configure SMTP and IMAP, Proton Mail Bridge or OAuth, or clear saved settings')),
+         ('--simplelogin', dict(metavar='auto|ID|off', help='send through a new SimpleLogin alias per broker, a specific alias ID, or switch off')),
+-        ('--remember', dict(action='store_true', help='save mail credentials in the system password manager'))]), ('brokers', 'download the public list of data brokers', []),
++        ('--remember', dict(action='store_true', help='save mail credentials in the system password manager'))]),
++    ('past', 'names you went by and towns you lived in, for brokers to find you under', []), ('brokers', 'download the public list of data brokers', []),
+     ('add', 'add one broker by hand', [('name', {}), ('email', {}), ('website', dict(nargs='?', default=''))]),
+     ('letters', 'write deletion letters as drafts', [('--limit', dict(type=int, default=20)), ('--match', dict(default='', help='only brokers whose name contains this text')), ('--everything', dict(action='store_true', help='for a platform you name with --match: ask for all of it, your account included'))]),
+     ('apps', 'social media, shops and big tech (app-*): view their pages, or turn app-* emails off/on', [('text', dict(nargs='?', default='', help='part of a platform name, or "off" / "on" to toggle avoiding new app-* letters and forms')), ('--off', dict(action='store_true', help='avoid all app-* platforms: never draft new letters or forms for any app-* entry')), ('--on', dict(action='store_true', help='allow app-* platforms when named with --match'))]),
+@@ -90,7 +91,7 @@ def run_command(args):
+         storage.save(state)
+         return 0
+     run = {
+-        'setup': lambda: commands.do_setup(state, args.mail, args.remember), 'brokers': lambda: commands.do_import(state), 'chase': lambda: commands.do_chase(state), 'status': lambda: prompts.show(tracker.status(state)), 'more': lambda: commands.do_more(state),
++        'setup': lambda: commands.do_setup(state, args.mail, args.remember), 'past': lambda: commands.do_past(state), 'brokers': lambda: commands.do_import(state), 'chase': lambda: commands.do_chase(state), 'status': lambda: prompts.show(tracker.status(state)), 'more': lambda: commands.do_more(state),
+         'add': lambda: print('Added ' + roster.add_broker(state, args.name, args.email, args.website)),
+         'letters': lambda: commands.do_letters(state, args.limit, args.match, args.everything), 'apps': lambda: commands.do_apps(state, args.text, args.off, args.on), 'find': lambda: commands.do_find(state, args.text), 'list': lambda: commands.do_list(state, args.text, args.page, args.hide, args.theirs), 'skip': lambda: commands.do_skip(state, args.text, args.undo),
+         'business': lambda: commands.do_business(state, args.switch), 'noid': lambda: commands.do_noid(state, args.ref), 'checkform': lambda: commands.do_checkform(state, args.ref, args.url), 'send': lambda: commands.do_send(state, args.limit), 'forms': lambda: commands.do_forms(state, args.limit, args.match),
+diff --git a/src/fuck_data_brokers/commands.py b/src/fuck_data_brokers/commands.py
+index 597b810..3cb5cf7 100644
+--- a/src/fuck_data_brokers/commands.py
++++ b/src/fuck_data_brokers/commands.py
+@@ -120,6 +120,21 @@ def do_setup(state, mail=None, remember=False):
+         configure(saved, mail, remember)
+ 
+ 
++def do_past(state):
++    """Names you went by and towns you lived in, so brokers that filed you under them can find you. Every first letter carries them."""
++    old = person.need_profile(state)
++    print('Brokers may have filed you under an older name or town. Every letter will list these. No street addresses.')
++    print('Press Enter to keep an answer, or type - to clear it.')
++    names = prompts.ask('Other names you have gone by, separated by commas', old.get('former_names', ''))
++    places = prompts.ask('Towns you used to live in, separated by semicolons, e.g. Springfield, IL; Dayton, OH', old.get('past_places', ''))
++    saved = person.set_profile(state, old['name'], old['email'], old['city'], old['region'], old['country'], old['place'], old.get('email2', ''),
++                               old.get('reply_only') is True, old.get('alias_domain', ''), '' if names == '-' else names, '' if places == '-' else places)
++    print('Saved. Former names: ' + (saved.get('former_names') or 'none') + '. Past places: ' + (saved.get('past_places') or 'none') + '.')
++    rewritten = tracker.redraft(state)
++    if rewritten:
++        print(str(len(rewritten)) + ' letter' + 's' * (len(rewritten) != 1) + ' not sent yet now carry these details.')
++
++
+ def do_import(state):
+     print('\nLoading brokers and platforms from public registries and reviewed sources...')
+     result = roster.load_brokers(state)
+diff --git a/src/fuck_data_brokers/person.py b/src/fuck_data_brokers/person.py
+index fbf0175..033d564 100644
+--- a/src/fuck_data_brokers/person.py
++++ b/src/fuck_data_brokers/person.py
+@@ -5,21 +5,29 @@ import re
+ from . import errors, laws
+ 
+ 
+-def set_profile(state, name, email, city, region, country, place, email2='', reply_only=False, alias_domain=''):
++def set_profile(state, name, email, city, region, country, place, email2='', reply_only=False, alias_domain='', former_names=None, past_places=None):
+     """reply_only: `email` is a mailbox made only for these requests, so no broker can hold it. Letters then give
+     brokers only the addresses in `email2` to find you by, and ask them not to add the new address to your records.
+-    alias_domain: your own catch-all domain; each broker is then written from an address of its own there."""
++    alias_domain: your own catch-all domain; each broker is then written from an address of its own there.
++    former_names: other names you have gone by, separated by commas. past_places: towns or regions you used to live in,
++    separated by semicolons (a place can hold a comma, as in "Dayton, OH"). No street addresses: brokers get the town.
++    Left as None, both keep what was saved, so "setup" and the assistant leave them alone; only "past" changes them."""
+     name = ' '.join(name.split()) if isinstance(name, str) else ''
+     email, reply_only, alias_domain = str(email).strip(), reply_only is True, str(alias_domain or '').strip().lower().lstrip('@')
+     others = [address.strip() for address in str(email2 or '').split(',') if address.strip()]  # brokers may hold several
+     email2 = ', '.join(others)
++    saved = state.get('profile') or {}
++    former_names = saved.get('former_names', '') if former_names is None else former_names
++    past_places = saved.get('past_places', '') if past_places is None else past_places
++    former_names = ', '.join(' '.join(n.split()) for n in str(former_names or '').split(',') if n.strip())
++    past_places = '; '.join(' '.join(p.split()) for p in str(past_places or '').split(';') if p.strip())
+     checks = [(any(c.isalpha() for c in name), 'Enter your full legal name as you use it.'), (all(re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', address) for address in [email] + others), 'That does not look like an email address.'),
+               (email.lower() not in (address.lower() for address in others), 'The other email has to be different from the first one.'), (place in laws.PLACES, 'Where you live must be one of: ' + ', '.join(laws.PLACES)),
+               (email2 or not reply_only, 'An address used only for privacy requests needs the address brokers know as the other email, so they can find you.'),
+               (not alias_domain or re.fullmatch(r'([a-z0-9-]+\.)+[a-z]{2,}', alias_domain), 'That does not look like a domain, such as optout.example.com.')]
+     if not all(fine for fine, _ in checks):
+         raise errors.Oops(next(why for fine, why in checks if not fine))
+-    state['profile'] = {'name': name, 'email': email, **({'email2': email2} if email2 else {}), **({'alias_domain': alias_domain} if alias_domain else {}), 'city': ' '.join(str(city).split()), 'region': ' '.join(str(region).split()), 'country': ' '.join(str(country).split()), 'place': place, **({'reply_only': True} if reply_only else {})}
++    state['profile'] = {'name': name, 'email': email, **({'email2': email2} if email2 else {}), **({'alias_domain': alias_domain} if alias_domain else {}), 'city': ' '.join(str(city).split()), 'region': ' '.join(str(region).split()), 'country': ' '.join(str(country).split()), 'place': place, **({'reply_only': True} if reply_only else {}), **({'former_names': former_names} if former_names else {}), **({'past_places': past_places} if past_places else {})}
+     return state['profile']
+ 
+ 
+diff --git a/src/fuck_data_brokers/templates.py b/src/fuck_data_brokers/templates.py
+index 3db2e44..6680a33 100644
+--- a/src/fuck_data_brokers/templates.py
++++ b/src/fuck_data_brokers/templates.py
+@@ -6,7 +6,11 @@ from . import clock, errors, laws, person
+ def details(profile):
+     location = where(profile)
+     emails = person.lookup_emails(profile)
+-    return ['  Full legal name: ' + profile['name'], '  Email address: ' + emails[0]] + ['  Other email address: ' + address for address in emails[1:]] + ['  Location (no street address): ' + location] * bool(location)
++    names = [n.strip() for n in profile.get('former_names', '').split(',') if n.strip()]
++    places = [p.strip() for p in profile.get('past_places', '').split(';') if p.strip()]
++    return (['  Full legal name: ' + profile['name']] + ['  Former name: ' + n for n in names]
++            + ['  Email address: ' + emails[0]] + ['  Other email address: ' + address for address in emails[1:]]
++            + ['  Location (no street address): ' + location] * bool(location) + ['  Past location (no street address): ' + p for p in places])
+ 
+ 
+ def where(profile):
+diff --git a/tests/test_past_names.py b/tests/test_past_names.py
+new file mode 100644
+index 0000000..648f70b
+--- /dev/null
++++ b/tests/test_past_names.py
+@@ -0,0 +1,47 @@
++"""Former names and past places go in every first letter, to brokers and platforms alike."""
++import contextlib
++import io
++from unittest import mock
++
++from fuck_data_brokers import commands, person, templates
++
++from .support import FdbCase
++
++
++class PastNamesTest(FdbCase):
++    def setUp(self):
++        super().setUp()
++        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.com', 'Sampleville', 'NY', 'USA', 'us_other',
++                           former_names=' Avery  Sampleson , ,Ave Q ', past_places='Oldtown, NY;  ; Elsewhere,  VT')
++
++    def test_saved_tidy(self):
++        self.assertEqual(self.state['profile']['former_names'], 'Avery Sampleson, Ave Q')
++        self.assertEqual(self.state['profile']['past_places'], 'Oldtown, NY; Elsewhere, VT')
++
++    def test_broker_letter_carries_them(self):
++        body = templates.first_letter(self.state['profile'], {'name': 'Some Broker'}, 'us_other', 'req-1')[1]
++        for line in ('Former name: Avery Sampleson', 'Former name: Ave Q', 'Past location (no street address): Oldtown, NY',
++                     'Past location (no street address): Elsewhere, VT'):
++            self.assertIn(line, body)
++
++    def test_platform_letter_carries_them_too(self):
++        for everything in (True, False):
++            body = templates.first_letter(self.state['profile'], {'name': 'Some App'}, 'us_other', 'req-1', everything)[1]
++            self.assertIn('Former name: Avery Sampleson', body)
++            self.assertIn('Past location (no street address): Oldtown, NY', body)
++
++    def test_setup_again_keeps_them(self):
++        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.com', '', '', '', 'us_other')
++        self.assertEqual(self.state['profile']['former_names'], 'Avery Sampleson, Ave Q')
++
++    def test_past_command_sets_and_clears(self):
++        answers = iter(['Old Name', '-'])
++        with mock.patch('builtins.input', lambda prompt='': next(answers)), contextlib.redirect_stdout(io.StringIO()):
++            commands.do_past(self.state)
++        self.assertEqual(self.state['profile']['former_names'], 'Old Name')
++        self.assertNotIn('past_places', self.state['profile'])
++
++    def test_optional(self):
++        person.set_profile(self.state, 'Avery Exampleton', 'avery@example.com', '', '', '', 'us_other', former_names='', past_places='')
++        self.assertNotIn('former_names', self.state['profile'])
++        self.assertNotIn('Former name', templates.first_letter(self.state['profile'], {'name': 'B'}, 'us_other', 'req-1')[1])
