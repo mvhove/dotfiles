@@ -38,7 +38,12 @@ let
     # `past` command: former names and past towns (no street addresses) go in every first letter.
     # the names themselves live in ~/.fuck_data_brokers/state.json, not here
     # final notice for a new york resident: names the AG's internet bureau and cites GBL 349 (no NY privacy law to cite yet)
-    patches = [ ./patches/fuck-data-brokers-past-names.patch ./patches/fuck-data-brokers-ny-final-notice.patch ];
+    # form text carries the same former names, other emails and past towns, since a form only has fields for one of each
+    patches = [
+      ./patches/fuck-data-brokers-past-names.patch
+      ./patches/fuck-data-brokers-ny-final-notice.patch
+      ./patches/fuck-data-brokers-form-details.patch
+    ];
     nativeCheckInputs = [ pkgs.python3Packages.unittestCheckHook ];
     postPatch = ''
       substituteInPlace src/fuck_data_brokers/vault.py \

@@ -1,0 +1,21 @@
+--- a/src/fuck_data_brokers/templates.py
++++ b/src/fuck_data_brokers/templates.py
+@@ -107,7 +107,17 @@
+         return ('Use the section “Registerutdrag och DM-spärr” for marketing suppression. '
+                 'The operator asks for Swedish identity details. Review its contact options yourself '
+                 'and keep your personal identity number out of this tool.')
+-    return laws.request_text(law) + ' Please locate only records matching me; do not affect people who share my name. Reference ' + ref + '. ' + profile['name']
++    return (laws.request_text(law) + ' Please locate only records matching me; do not affect people who share my name.' + form_details(profile)
++            + ' Reference ' + ref + '. ' + profile['name'])
++
++
++def form_details(profile):
++    """A form has fields for one name, one email and one town: the rest of the details the letters carry go in its text."""
++    names = [n.strip() for n in profile.get('former_names', '').split(',') if n.strip()]
++    places = [p.strip() for p in profile.get('past_places', '').split(';') if p.strip()]
++    emails = person.lookup_emails(profile)[1:]
++    return ''.join([' Former names: ' + ', '.join(names) + '.'] * bool(names) + [' Other email addresses: ' + ', '.join(emails) + '.'] * bool(emails)
++                   + [' Past locations (no street address): ' + '; '.join(places) + '.'] * bool(places))
+ 
+ 
+ ID_WALL = 'Your web form will not accept this request without a government identity document, which I do not agree to provide. This letter is my request, made in writing to the address you publish for privacy matters.'
